@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   CheckSquareIcon,
   ChevronDownIcon,
@@ -6,37 +7,12 @@ import {
   SettingsIcon,
   ZapIcon,
 } from "lucide-react";
-import React from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-
-const scribbleCards = [
-  {
-    id: 1,
-    title: "Meeting Notes",
-    hasAISuggested: true,
-    content: "AI summary: We agreed to launch onboarding by next week…",
-    hasAddTask: true,
-  },
-  {
-    id: 2,
-    title: "Weekend Prep",
-    hasAISuggested: false,
-    content:
-      "Don't forget to buy snacks. Invite Anna to the game. Need to clean the car before...",
-    hasAddTask: false,
-  },
-  {
-    id: 3,
-    title: "App Taglines Brainstorm",
-    hasAISuggested: false,
-    content:
-      "Scribbly helps you write without overthinking. Quick, smart, and fun…",
-    hasAddTask: false,
-  },
-];
+import { ScribbleCard } from "@/components/ScribbleCard";
+import { ScribbleDialog } from "@/components/ScribbleDialog";
+import { useScribbles } from "@/lib/api";
+import { Toaster } from "@/components/ui/toaster";
 
 const bottomNavItems = [
   { icon: Edit2Icon, alt: "Edit" },
@@ -46,16 +22,19 @@ const bottomNavItems = [
 ];
 
 export const Scribbles = (): JSX.Element => {
+  const [showNewScribbleDialog, setShowNewScribbleDialog] = useState(false);
+  const { data: scribbles = [], isLoading } = useScribbles();
+
   return (
     <div className="w-[390px] h-[843px] flex justify-center bg-white rounded-[20px] overflow-hidden relative">
-      <main className="flex flex-col items-start gap-4 px-4 py-0 w-[390px] mt-[222px] relative z-[1]">
+      <main className="flex flex-col items-start gap-4 px-4 py-0 w-[390px] mt-[222px] relative z-[1] overflow-y-auto max-h-[540px]">
         <div className="flex flex-col items-start gap-4 w-full">
           <Separator className="w-[346px] h-px" />
 
           <button className="flex items-center justify-between w-full h-auto">
             <div className="flex gap-2 items-center">
               <Edit2Icon className="w-6 h-6" />
-              <span className="font-button-CTA font-[number:var(--button-CTA-font-weight)] text-lightmodetext-primary-heading text-[length:var(--button-CTA-font-size)] tracking-[var(--button-CTA-letter-spacing)] leading-[var(--button-CTA-line-height)] [font-style:var(--button-CTA-font-style)]">
+              <span className="font-medium text-[#111111] text-base leading-6">
                 Scribbles
               </span>
             </div>
@@ -63,47 +42,19 @@ export const Scribbles = (): JSX.Element => {
           </button>
         </div>
 
-        {scribbleCards.map((card) => (
-          <Card
-            key={card.id}
-            className="w-full bg-lightmodesurface-card rounded-xl overflow-hidden border-0"
-          >
-            <CardContent className="flex flex-col gap-2.5 p-2.5">
-              <div className="flex items-center justify-center w-full">
-                <h3 className="flex-1 font-button-CTA font-[number:var(--button-CTA-font-weight)] text-black text-[length:var(--button-CTA-font-size)] tracking-[var(--button-CTA-letter-spacing)] leading-[var(--button-CTA-line-height)] [font-style:var(--button-CTA-font-style)]">
-                  {card.title}
-                </h3>
-                {card.hasAISuggested && (
-                  <Badge className="inline-flex gap-2 px-2 py-1 bg-white rounded-xl items-center h-auto border-0">
-                    <img
-                      className="w-[14.4px] h-4"
-                      alt="Vector"
-                      src="/figmaAssets/vector.svg"
-                    />
-                    <span className="font-tab-bar-nav-item font-[number:var(--tab-bar-nav-item-font-weight)] text-lightmodeaccent-blue text-[length:var(--tab-bar-nav-item-font-size)] tracking-[var(--tab-bar-nav-item-letter-spacing)] leading-[var(--tab-bar-nav-item-line-height)] [font-style:var(--tab-bar-nav-item-font-style)]">
-                      AI Suggested
-                    </span>
-                  </Badge>
-                )}
-              </div>
-
-              <Separator className="w-full h-px" />
-
-              <div className="flex flex-col items-end gap-4 w-full">
-                <p className="w-full font-body-small font-[number:var(--body-small-font-weight)] text-lightmodetext-secondary-body text-[length:var(--body-small-font-size)] tracking-[var(--body-small-letter-spacing)] leading-[var(--body-small-line-height)] [font-style:var(--body-small-font-style)]">
-                  {card.content}
-                </p>
-                {card.hasAddTask && (
-                  <div className="flex items-center justify-end gap-2.5 w-full">
-                    <button className="font-tab-bar-nav-item font-[number:var(--tab-bar-nav-item-font-weight)] text-[#4285f4cc] text-[length:var(--tab-bar-nav-item-font-size)] tracking-[var(--tab-bar-nav-item-letter-spacing)] leading-[var(--tab-bar-nav-item-line-height)] [font-style:var(--tab-bar-nav-item-font-style)] underline h-auto">
-                      Add Task
-                    </button>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        {isLoading ? (
+          <div className="w-full text-center py-8 text-gray-500">
+            Loading scribbles...
+          </div>
+        ) : scribbles.length === 0 ? (
+          <div className="w-full text-center py-8 text-gray-500">
+            No scribbles yet. Click the + button to create your first one!
+          </div>
+        ) : (
+          scribbles.map((scribble) => (
+            <ScribbleCard key={scribble.id} scribble={scribble} />
+          ))
+        )}
       </main>
 
       <header className="flex flex-col w-[390px] items-center gap-6 fixed top-0 left-0 bg-white z-[2]">
@@ -118,8 +69,8 @@ export const Scribbles = (): JSX.Element => {
 
               <div className="absolute top-3.5 left-7 w-[54px] h-[21px] flex justify-center">
                 <div className="w-[54px] h-[21px] flex rounded-3xl">
-                  <div className="mt-px w-[54px] h-5 font-default-bold-body font-[number:var(--default-bold-body-font-weight)] text-[#010101] text-[length:var(--default-bold-body-font-size)] text-center tracking-[var(--default-bold-body-letter-spacing)] leading-[var(--default-bold-body-line-height)] whitespace-nowrap [font-style:var(--default-bold-body-font-style)]">
-                    9:41
+                  <div className="mt-px w-[54px] h-5 font-semibold text-[#010101] text-[17px] text-center tracking-[-0.408px] leading-[22px] whitespace-nowrap">
+                    {new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: false })}
                   </div>
                 </div>
               </div>
@@ -141,13 +92,13 @@ export const Scribbles = (): JSX.Element => {
 
         <div className="flex flex-col items-start gap-2 px-4 py-0 w-full justify-center">
           <div className="inline-flex items-center gap-2.5 justify-center">
-            <h1 className="font-section-title font-[number:var(--section-title-font-weight)] text-lightmodetext-primary-heading text-[length:var(--section-title-font-size)] text-center tracking-[var(--section-title-letter-spacing)] leading-[var(--section-title-line-height)] whitespace-nowrap [font-style:var(--section-title-font-style)]">
+            <h1 className="font-semibold text-[#111111] text-2xl text-center leading-8 whitespace-nowrap">
               Scribbles
             </h1>
           </div>
 
           <div className="inline-flex items-center gap-2.5 justify-center">
-            <p className="font-body-large font-[number:var(--body-large-font-weight)] text-lightmodetext-secondary-body text-[length:var(--body-large-font-size)] text-center tracking-[var(--body-large-letter-spacing)] leading-[var(--body-large-line-height)] whitespace-nowrap [font-style:var(--body-large-font-style)]">
+            <p className="font-normal text-[#4b4b4b] text-base text-center leading-6 whitespace-nowrap">
               All your scribbles await here...
             </p>
           </div>
@@ -174,17 +125,25 @@ export const Scribbles = (): JSX.Element => {
         </nav>
 
         <div className="relative w-[389px] h-[34px] bg-white">
-          <div className="absolute left-[calc(50.00%_-_66px)] bottom-2 w-[134px] h-[5px] bg-label-colorlightprimary rounded-[100px]" />
+          <div className="absolute left-[calc(50.00%_-_66px)] bottom-2 w-[134px] h-[5px] bg-black rounded-[100px]" />
         </div>
       </footer>
 
       <Button
         size="icon"
+        onClick={() => setShowNewScribbleDialog(true)}
         className="fixed top-[670px] left-[322px] w-[52px] h-[52px] z-[5] rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 border-0"
         aria-label="Add new scribble"
       >
         <PlusIcon className="w-6 h-6 text-white" />
       </Button>
+
+      <ScribbleDialog
+        open={showNewScribbleDialog}
+        onOpenChange={setShowNewScribbleDialog}
+      />
+
+      <Toaster />
     </div>
   );
 };
