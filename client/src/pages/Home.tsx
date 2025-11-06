@@ -152,7 +152,7 @@ export const Home = (): JSX.Element => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-6 space-y-6">
+    <div className="max-w-4xl mx-auto px-4 space-y-6">
       <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
         <p className="text-muted-foreground">All your tasks and scribbles await</p>

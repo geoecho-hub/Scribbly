@@ -194,7 +194,7 @@ export function AIChat() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto px-6">
+    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
