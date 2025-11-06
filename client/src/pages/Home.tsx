@@ -100,7 +100,7 @@ export const Home = (): JSX.Element => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: (index || 0) * 0.05 }}
     >
-      <Card className="p-4 hover:shadow-md transition-shadow">
+      <Card className="p-4 bg-card/40 backdrop-blur-xl border-white/10 hover:bg-card/50 transition-all">
         <div className="flex items-start gap-3">
           <Checkbox 
             checked={task.completed} 
@@ -152,7 +152,7 @@ export const Home = (): JSX.Element => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 space-y-6">
+    <div className="max-w-4xl mx-auto px-2 space-y-6">
       <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
         <p className="text-muted-foreground">All your tasks and scribbles await</p>

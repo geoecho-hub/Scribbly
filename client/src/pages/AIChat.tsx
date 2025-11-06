@@ -194,7 +194,7 @@ export function AIChat() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto px-4">
+    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto px-2">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -208,7 +208,7 @@ export function AIChat() {
         <p className="text-muted-foreground">Your intelligent task assistant with voice mode</p>
       </motion.div>
 
-      <Card className="flex-1 flex flex-col overflow-hidden">
+      <Card className="flex-1 flex flex-col overflow-hidden bg-card/40 backdrop-blur-xl border-white/10">
         <ScrollArea className="flex-1 p-4" ref={scrollRef}>
           <div className="space-y-4">
             <AnimatePresence>

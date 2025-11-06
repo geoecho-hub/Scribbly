@@ -61,7 +61,7 @@ export function Calendar() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 space-y-6">
+    <div className="max-w-4xl mx-auto px-2 space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -76,7 +76,7 @@ export function Calendar() {
         transition={{ duration: 0.3, delay: 0.1 }}
         className="w-full"
       >
-        <Card className="overflow-hidden border-0 shadow-lg">
+        <Card className="overflow-hidden bg-card/40 backdrop-blur-xl border-white/10">
           <CardContent className="p-8">
             <div className="mb-8 text-center">
               <h2 className="text-2xl font-semibold flex items-center justify-center gap-2">
@@ -165,7 +165,7 @@ export function Calendar() {
         transition={{ duration: 0.3, delay: 0.2 }}
         className="w-full"
       >
-        <Card className="border-0 shadow-lg">
+        <Card className="bg-card/40 backdrop-blur-xl border-white/10">
           <CardContent className="p-6">
             <div className="mb-6 text-center">
               <h3 className="text-xl font-semibold">
@@ -189,7 +189,7 @@ export function Calendar() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.2 }}
-                    className="flex items-start gap-4 p-4 bg-card border rounded-xl hover:shadow-md transition-all"
+                    className="flex items-start gap-4 p-4 bg-card/40 backdrop-blur-xl border-white/10 rounded-xl hover:bg-card/50 transition-all"
                     data-testid={`task-${task.id}`}
                   >
                     <Checkbox

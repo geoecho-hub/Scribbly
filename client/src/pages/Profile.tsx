@@ -85,7 +85,7 @@ export function Profile() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 space-y-6">
+    <div className="max-w-4xl mx-auto px-2 space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -100,7 +100,7 @@ export function Profile() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.1 }}
       >
-        <Card>
+        <Card className="bg-card/40 backdrop-blur-xl border-white/10">
           <CardHeader>
             <CardTitle>Account Information</CardTitle>
             <CardDescription>Update your personal details</CardDescription>
@@ -138,7 +138,7 @@ export function Profile() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.2 }}
       >
-        <Card>
+        <Card className="bg-card/40 backdrop-blur-xl border-white/10">
           <CardHeader>
             <CardTitle>Preferences</CardTitle>
             <CardDescription>Customize your experience</CardDescription>
