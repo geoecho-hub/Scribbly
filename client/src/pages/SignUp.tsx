@@ -187,20 +187,20 @@ export function SignUp() {
               }}
               className="flex flex-col h-full"
             >
-              <div className="space-y-2 text-left">
-                <h1 className="text-3xl font-bold">{currentStepData.title}</h1>
-                <p className="text-muted-foreground text-base leading-relaxed">
-                  {currentStepData.subtitle}
-                </p>
-              </div>
-
-              <div className="aspect-square w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden my-6">
+              <div className="w-full aspect-[4/3] rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
                 <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
                     <p className="text-sm">{currentStepData.illustration}</p>
                     <p className="text-xs mt-2">Illustration placeholder</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="space-y-2 text-left mt-6">
+                <h1 className="text-2xl md:text-3xl font-bold">{currentStepData.title}</h1>
+                <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+                  {currentStepData.subtitle}
+                </p>
               </div>
 
               <div className="flex-1" />
