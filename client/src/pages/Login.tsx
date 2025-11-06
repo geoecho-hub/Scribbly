@@ -1,30 +1,51 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
-import { motion } from "framer-motion";
-import { EyeIcon, EyeOffIcon, Mail } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { EyeIcon, EyeOffIcon, Mail, ArrowLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import loginIllustration from "@assets/(Essential) - Workspace work home 1_1762458996790.png";
+import emailIllustration from "@assets/6_1762459327484.png";
+import passwordIllustration from "@assets/7_1762459327484.png";
 
 export function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { login } = useAuth();
-  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [loginStep, setLoginStep] = useState(0); // 0 = main, 1 = email, 2 = password
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  const handleEmailContinue = () => {
+    if (!email) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setLoginStep(2);
+  };
 
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) {
+      toast({
+        title: "Password Required",
+        description: "Please enter your password.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       await login(email, password);
       setLocation("/");
@@ -53,49 +74,139 @@ export function Login() {
     });
   };
 
-  if (showEmailForm) {
+  // Email input step
+  if (loginStep === 1) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="flex flex-col h-full min-h-screen px-6"
-        >
-          {/* Header at Top */}
-          <div className="pt-16 md:pt-20 pb-8">
-            <h1 className="text-4xl md:text-5xl font-bold text-left mb-3">Welcome Back</h1>
-            <p className="text-lg text-muted-foreground text-left">Sign in to continue to Scribbly</p>
-          </div>
+      <div className="min-h-screen bg-background flex flex-col px-6">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="email-step"
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -100 }}
+            transition={{ 
+              duration: 0.4,
+              ease: "easeInOut",
+            }}
+            className="pt-12 md:pt-16"
+          >
+            {/* Back button */}
+            <button
+              onClick={() => setLoginStep(0)}
+              className="mb-4 text-muted-foreground hover:text-foreground flex items-center gap-2"
+              data-testid="button-back"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              Back
+            </button>
 
-          {/* Form */}
-          <div className="space-y-5 flex-1">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-base">Email</Label>
+            {/* Illustration */}
+            <div className="w-full flex items-center justify-center mb-8">
+              <img 
+                src={emailIllustration} 
+                alt="Email illustration" 
+                className="w-full max-w-[280px] h-auto object-contain dark:invert"
+              />
+            </div>
+
+            {/* Heading and Subheading */}
+            <div className="space-y-3 mb-8">
+              <h1 className="text-4xl md:text-5xl font-bold text-left">
+                Let's find your scribbles.
+              </h1>
+              <p className="text-lg text-muted-foreground text-left">
+                Type in your email so we know it's really you.
+              </p>
+            </div>
+
+            {/* Email Input */}
+            <div className="mb-8">
               <Input
-                id="email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
                 className="h-14 text-base rounded-xl"
                 data-testid="input-email"
+                autoFocus
+              />
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Spacer */}
+        <div className="flex-1" />
+
+        {/* Continue Button */}
+        <div className="pb-8 md:pb-10">
+          <Button
+            onClick={handleEmailContinue}
+            className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+            data-testid="button-continue"
+          >
+            Continue
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Password input step
+  if (loginStep === 2) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col px-6">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="password-step"
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -100 }}
+            transition={{ 
+              duration: 0.4,
+              ease: "easeInOut",
+            }}
+            className="pt-12 md:pt-16"
+          >
+            {/* Back button */}
+            <button
+              onClick={() => setLoginStep(1)}
+              className="mb-4 text-muted-foreground hover:text-foreground flex items-center gap-2"
+              data-testid="button-back"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              Back
+            </button>
+
+            {/* Illustration */}
+            <div className="w-full flex items-center justify-center mb-8">
+              <img 
+                src={passwordIllustration} 
+                alt="Password illustration" 
+                className="w-full max-w-[280px] h-auto object-contain dark:invert"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-base">Password</Label>
+            {/* Heading and Subheading */}
+            <div className="space-y-3 mb-8">
+              <h1 className="text-4xl md:text-5xl font-bold text-left">
+                Okay, secret time.
+              </h1>
+              <p className="text-lg text-muted-foreground text-left">
+                Your password, please.
+              </p>
+            </div>
+
+            {/* Password Input */}
+            <div className="mb-8">
               <div className="relative">
                 <Input
-                  id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
                   className="h-14 text-base rounded-xl pr-12"
                   data-testid="input-password"
+                  autoFocus
                 />
                 <button
                   type="button"
@@ -111,36 +222,28 @@ export function Login() {
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
+        </AnimatePresence>
 
-          {/* Spacer */}
-          <div className="flex-1" />
+        {/* Spacer */}
+        <div className="flex-1" />
 
-          {/* Buttons at Bottom */}
-          <form onSubmit={handleSubmit} className="pb-8 md:pb-10 space-y-3">
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
-              data-testid="button-submit"
-            >
-              {isSubmitting ? "Signing in..." : "Sign In"}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setShowEmailForm(false)}
-              className="w-full h-14 text-base rounded-xl"
-              data-testid="button-back"
-            >
-              Back to login options
-            </Button>
-          </form>
-        </motion.div>
+        {/* Login Button */}
+        <form onSubmit={handlePasswordSubmit} className="pb-8 md:pb-10">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+            data-testid="button-submit"
+          >
+            {isSubmitting ? "Logging in..." : "Log In"}
+          </Button>
+        </form>
       </div>
     );
   }
 
+  // Main login screen (step 0)
   return (
     <div className="min-h-screen bg-background flex flex-col px-6">
       <motion.div
@@ -173,9 +276,10 @@ export function Login() {
       <div className="flex-1" />
 
       {/* Login Options at Bottom */}
-      <div className="pb-8 md:pb-10 space-y-3">
+      <div className="pb-8 md:pb-10 space-y-4">
+        {/* Email Login */}
         <Button
-          onClick={() => setShowEmailForm(true)}
+          onClick={() => setLoginStep(1)}
           variant="outline"
           className="w-full h-14 text-base font-medium rounded-xl border-2"
           data-testid="button-email-login"
@@ -184,26 +288,35 @@ export function Login() {
           Log in with Email
         </Button>
 
-        <Button
-          onClick={handleGoogleLogin}
-          variant="outline"
-          className="w-full h-14 text-base font-medium rounded-xl border-2"
-          data-testid="button-google-login"
-        >
-          <FcGoogle className="h-5 w-5 mr-2" />
-          Log in with Google
-        </Button>
+        {/* Separator */}
+        <div className="flex items-center gap-4 py-2">
+          <div className="flex-1 h-px bg-border" />
+          <span className="text-sm text-muted-foreground">or</span>
+          <div className="flex-1 h-px bg-border" />
+        </div>
 
-        <Button
-          onClick={handleAppleLogin}
-          variant="outline"
-          className="w-full h-14 text-base font-medium rounded-xl border-2"
-          data-testid="button-apple-login"
-        >
-          <SiApple className="h-5 w-5 mr-2" />
-          Log in with Apple
-        </Button>
+        {/* Social Login Icons */}
+        <div className="flex gap-3">
+          <Button
+            onClick={handleGoogleLogin}
+            variant="outline"
+            className="flex-1 h-14 rounded-xl border-2"
+            data-testid="button-google-login"
+          >
+            <FcGoogle className="h-6 w-6" />
+          </Button>
 
+          <Button
+            onClick={handleAppleLogin}
+            variant="outline"
+            className="flex-1 h-14 rounded-xl border-2"
+            data-testid="button-apple-login"
+          >
+            <SiApple className="h-6 w-6" />
+          </Button>
+        </div>
+
+        {/* Sign Up Link */}
         <Button
           variant="ghost"
           onClick={() => setLocation("/signup")}
