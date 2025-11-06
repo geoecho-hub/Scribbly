@@ -191,34 +191,56 @@ export function SignUp() {
 
       {/* Input Section */}
       <div className="space-y-5 flex-1 mt-8">
-            {currentStep === 0 && (
-              <Input
-                type="text"
-                placeholder="Username"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                autoFocus
-                className="h-14 text-base rounded-xl"
-                data-testid="input-name"
-              />
-            )}
+        {currentStep === 0 && (
+          <>
+            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center overflow-hidden border border-white/5 mb-6">
+              <div className="text-center text-muted-foreground">
+                <p className="text-sm">name-illustration.png</p>
+                <p className="text-xs mt-2">Illustration placeholder</p>
+              </div>
+            </div>
+            <Input
+              type="text"
+              placeholder="Username"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleNext()}
+              autoFocus
+              className="h-14 text-base rounded-xl"
+              data-testid="input-name"
+            />
+          </>
+        )}
 
-            {currentStep === 1 && (
-              <Input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                autoFocus
-                className="h-14 text-base rounded-xl"
-                data-testid="input-email"
-              />
-            )}
+        {currentStep === 1 && (
+          <>
+            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-green-500/10 to-blue-500/10 flex items-center justify-center overflow-hidden border border-white/5 mb-6">
+              <div className="text-center text-muted-foreground">
+                <p className="text-sm">email-illustration.png</p>
+                <p className="text-xs mt-2">Illustration placeholder</p>
+              </div>
+            </div>
+            <Input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleNext()}
+              autoFocus
+              className="h-14 text-base rounded-xl"
+              data-testid="input-email"
+            />
+          </>
+        )}
 
-            {currentStep === 2 && (
-              <div className="space-y-5">
+        {currentStep === 2 && (
+          <div className="space-y-5">
+            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 flex items-center justify-center overflow-hidden border border-white/5">
+              <div className="text-center text-muted-foreground">
+                <p className="text-sm">password-illustration.png</p>
+                <p className="text-xs mt-2">Illustration placeholder</p>
+              </div>
+            </div>
                 <div className="relative">
                   <Input
                     type={showPassword ? "text" : "password"}
@@ -283,13 +305,17 @@ export function SignUp() {
                     </div>
                   </div>
                 )}
-              </div>
-            )}
+          </div>
+        )}
 
         {currentStep === 3 && (
-          <div className="text-center py-8">
-            <div className="text-6xl mb-4">✉️</div>
-            <p className="text-muted-foreground">Check your email to verify your account</p>
+          <div className="flex flex-col items-center justify-center py-8">
+            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-yellow-500/10 to-orange-500/10 flex items-center justify-center overflow-hidden border border-white/5 mb-6">
+              <div className="text-center text-muted-foreground">
+                <p className="text-sm">mail-illustration.png</p>
+                <p className="text-xs mt-2">Illustration placeholder</p>
+              </div>
+            </div>
           </div>
         )}
       </div>
