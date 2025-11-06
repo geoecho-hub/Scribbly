@@ -4,7 +4,7 @@ import { PlusIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
 import { TaskDialog } from "@/components/TaskDialog";
-import { useScribbles, useTasks } from "@/lib/api";
+import { useScribbles, useTasks, useUpdateTask } from "@/lib/api";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@shared/schema";
 
 export const Home = (): JSX.Element => {
@@ -24,12 +25,30 @@ export const Home = (): JSX.Element => {
   
   const { data: scribbles = [], isLoading: scribblesLoading } = useScribbles();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
+  const updateTask = useUpdateTask();
+  const { toast } = useToast();
+
+  const handleTaskToggle = async (task: Task, checked: boolean) => {
+    try {
+      await updateTask.mutateAsync({
+        id: task.id,
+        data: { completed: checked },
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update task",
+        variant: "destructive",
+      });
+    }
+  };
 
   const TaskCard = ({ task }: { task: Task }) => (
-    <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer bg-card">
+    <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer">
       <div className="flex items-start gap-3">
         <Checkbox 
           checked={task.completed} 
+          onCheckedChange={(checked) => handleTaskToggle(task, checked as boolean)}
           className="mt-1"
           data-testid={`checkbox-task-${task.id}`}
         />

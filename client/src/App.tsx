@@ -72,7 +72,7 @@ function Layout({ children }: { children: React.ReactNode }) {
                 <span
                   className={cn(
                     "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer",
-                    isActive ? "text-[#4285f4]" : "text-gray-600"
+                    isActive ? "text-[#4285f4]" : "text-muted-foreground"
                   )}
                 >
                   <Icon className={cn("h-6 w-6", isActive && "stroke-[2.5]")} />
