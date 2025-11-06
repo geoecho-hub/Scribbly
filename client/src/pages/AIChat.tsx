@@ -86,47 +86,40 @@ export function AIChat() {
     },
   });
   
-  const saveChatMutation = useMutation({
-    mutationFn: async () => {
-      if (messages.length <= 1) {
-        throw new Error("Nothing to save yet");
-      }
-      
-      const firstUserMessage = messages.find(m => m.role === "user");
+  const autoSaveChat = async (messagesToSave: Message[]) => {
+    if (messagesToSave.length <= 1) return;
+    
+    try {
+      const firstUserMessage = messagesToSave.find(m => m.role === "user");
       const title = firstUserMessage 
         ? firstUserMessage.content.substring(0, 50) + (firstUserMessage.content.length > 50 ? "..." : "")
         : "New Chat";
       
-      const messagesToSave = messages.map(msg => ({
+      const messageData = messagesToSave.map(msg => ({
         role: msg.role,
         content: msg.content,
         taskCreated: msg.taskCreated || false,
       }));
       
-      const response = await apiRequest("POST", "/api/chat-sessions", { 
-        title,
-        messages: messagesToSave,
-      });
-      const session = await response.json();
+      if (currentSessionId) {
+        await apiRequest("PATCH", `/api/chat-sessions/${currentSessionId}`, { 
+          title,
+          messages: messageData,
+        });
+      } else {
+        const response = await apiRequest("POST", "/api/chat-sessions", { 
+          title,
+          messages: messageData,
+        });
+        const session = await response.json();
+        setCurrentSessionId(session.id);
+      }
       
-      setCurrentSessionId(session.id);
-      return session;
-    },
-    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
-      toast({
-        title: "Success",
-        description: "Chat saved successfully",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to save chat",
-        variant: "destructive",
-      });
-    },
-  });
+    } catch (error) {
+      console.error("Auto-save failed:", error);
+    }
+  };
   
   const loadChatSession = async (sessionId: string) => {
     try {
@@ -286,7 +279,11 @@ export function AIChat() {
           timestamp: new Date(),
           taskCreated: true,
         };
-        setMessages((prev) => [...prev, assistantMessage]);
+        setMessages((prev) => {
+          const updatedMessages = [...prev, assistantMessage];
+          setTimeout(() => autoSaveChat(updatedMessages), 100);
+          return updatedMessages;
+        });
         toast({
           title: "Task created",
           description: "I've added that task for you!",
@@ -319,7 +316,11 @@ export function AIChat() {
         };
 
         setTypingMessageId(assistantMessage.id);
-        setMessages((prev) => [...prev, assistantMessage]);
+        setMessages((prev) => {
+          const updatedMessages = [...prev, assistantMessage];
+          setTimeout(() => autoSaveChat(updatedMessages), 100);
+          return updatedMessages;
+        });
         
         setTimeout(() => {
           setTypingMessageId(null);
@@ -353,50 +354,6 @@ export function AIChat() {
             </h1>
             <p className="text-muted-foreground">Your intelligent task assistant with voice mode</p>
           </div>
-          {activeTab === "chat" && messages.length > 1 && !currentSessionId && (
-            <div className="flex gap-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={startNewChat}
-                    data-testid="button-new-chat"
-                  >
-                    <BotIcon className="h-4 w-4 mr-2" />
-                    New Chat
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Start a new conversation</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => saveChatMutation.mutate()}
-                    disabled={saveChatMutation.isPending}
-                    data-testid="button-save-chat"
-                  >
-                    <SaveIcon className="h-4 w-4 mr-2" />
-                    {saveChatMutation.isPending ? "Saving..." : "Save Chat"}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Save this conversation</TooltipContent>
-              </Tooltip>
-            </div>
-          )}
-          {activeTab === "chat" && currentSessionId && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={startNewChat}
-              data-testid="button-new-chat"
-            >
-              <BotIcon className="h-4 w-4 mr-2" />
-              New Chat
-            </Button>
-          )}
         </div>
       </motion.div>
 
