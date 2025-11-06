@@ -79,7 +79,7 @@ export const Home = (): JSX.Element => {
   const handleTaskDelete = async () => {
     if (!deleteTaskId) return;
     try {
-      await deleteTask.mutateAsync({ id: deleteTaskId } as any);
+      await deleteTask.mutateAsync(deleteTaskId);
       toast({
         title: "Success",
         description: "Task deleted successfully",

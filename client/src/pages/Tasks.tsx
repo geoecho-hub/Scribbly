@@ -52,7 +52,7 @@ export function Tasks() {
   const handleTaskDelete = async () => {
     if (!deleteTaskId) return;
     try {
-      await deleteTaskMutation.mutateAsync({ id: deleteTaskId } as any);
+      await deleteTaskMutation.mutateAsync(deleteTaskId);
       toast({
         title: "Success",
         description: "Task deleted successfully",
