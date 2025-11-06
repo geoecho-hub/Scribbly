@@ -109,6 +109,23 @@ export function Calendar() {
                 border-radius: 50%;
                 background-color: #4285f4;
               }
+              .rdp {
+                width: 100%;
+              }
+              .rdp-months {
+                width: 100%;
+              }
+              .rdp-month {
+                width: 100%;
+              }
+              .rdp-table {
+                width: 100%;
+                max-width: 100%;
+              }
+              .rdp-head_cell,
+              .rdp-cell {
+                width: 14.28%;
+              }
             `}</style>
             <CalendarComponent
               mode="single"
