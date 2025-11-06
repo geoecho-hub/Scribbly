@@ -2,8 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "@/components/ThemeProvider";
 import onboarding1 from "@assets/1_1762458557344.png";
 import onboarding2 from "@assets/2_1762458557344.png";
 import onboarding3 from "@assets/3_1762458557344.png";
@@ -40,7 +38,6 @@ export function Onboarding() {
   const [currentScreen, setCurrentScreen] = useState(0);
   const [direction, setDirection] = useState(0);
   const [, setLocation] = useLocation();
-  const { theme, setTheme } = useTheme();
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
 
@@ -108,24 +105,11 @@ export function Onboarding() {
 
   return (
     <div 
-      className="min-h-screen bg-background flex flex-col relative"
+      className="min-h-screen bg-background flex flex-col"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Theme Toggle */}
-      <button
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors z-10"
-        data-testid="button-theme-toggle"
-      >
-        {theme === "dark" ? (
-          <Sun className="h-5 w-5 text-muted-foreground" />
-        ) : (
-          <Moon className="h-5 w-5 text-muted-foreground" />
-        )}
-      </button>
-
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={currentScreen}

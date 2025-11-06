@@ -3,11 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { EyeIcon, EyeOffIcon, CheckIcon, Moon, Sun, PartyPopper } from "lucide-react";
+import { EyeIcon, EyeOffIcon, CheckIcon, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
-import { useTheme } from "@/components/ThemeProvider";
 import nameIllustration from "@assets/name-illustration.png_1762458486073.png";
 import emailIllustration from "@assets/email-illustration.pn_1762458486072.png";
 import passwordIllustration from "@assets/password-illustration.png_1762458486073.png";
@@ -23,7 +22,6 @@ export function SignUp() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { signup } = useAuth();
-  const { theme, setTheme } = useTheme();
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(0);
   const [name, setName] = useState("");
@@ -161,20 +159,7 @@ export function SignUp() {
   const showIndicator = currentStep === 1 || currentStep === 2;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col px-6 relative">
-      {/* Theme Toggle */}
-      <button
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors z-10"
-        data-testid="button-theme-toggle"
-      >
-        {theme === "dark" ? (
-          <Sun className="h-5 w-5 text-muted-foreground" />
-        ) : (
-          <Moon className="h-5 w-5 text-muted-foreground" />
-        )}
-      </button>
-
+    <div className="min-h-screen bg-background flex flex-col px-6">
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={currentStep}

@@ -140,11 +140,8 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
   }
 
   if (!isAuthenticated) {
-    const hasSeenOnboarding = localStorage.getItem("onboarding_completed");
-    if (!hasSeenOnboarding) {
-      return <Redirect to="/onboarding" />;
-    }
-    return <Redirect to="/login" />;
+    // Always start with onboarding
+    return <Redirect to="/onboarding" />;
   }
 
   return <Component />;
