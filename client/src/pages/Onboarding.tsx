@@ -2,31 +2,35 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
+import onboarding1 from "@assets/1_1762458557344.png";
+import onboarding2 from "@assets/2_1762458557344.png";
+import onboarding3 from "@assets/3_1762458557344.png";
+import onboarding4 from "@assets/4_1762458557345.png";
 
 const onboardingScreens = [
   {
     id: 1,
     title: "Welcome to Your Space",
     description: "All your notes, tasks, and ideas — neatly organized in one clean place.",
-    image: "ob1.png",
+    image: onboarding1,
   },
   {
     id: 2,
     title: "Focus Without Clutter",
     description: "A minimal workspace that helps you get things done, distraction-free.",
-    image: "ob1-1.png",
+    image: onboarding2,
   },
   {
     id: 3,
     title: "Meet your AI helper",
     description: "Let our AI give you suggestions, summaries, and smart reminders — all in one place.",
-    image: "ob3.png",
+    image: onboarding3,
   },
   {
     id: 4,
     title: "Ready, Set, Create!",
     description: "Start building your personal productivity hub in just a few taps.",
-    image: "ob4.png",
+    image: onboarding4,
   },
 ];
 
@@ -120,11 +124,12 @@ export function Onboarding() {
           className="px-6 pt-12 md:pt-16"
         >
           {/* Image at Top - fills screen width with margins */}
-          <div className="w-full aspect-square max-h-[45vh] rounded-3xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center overflow-hidden border border-white/5">
-            <div className="text-center text-muted-foreground">
-              <p className="text-sm">{currentData.image}</p>
-              <p className="text-xs mt-2">Image placeholder</p>
-            </div>
+          <div className="w-full flex items-center justify-center">
+            <img 
+              src={currentData.image} 
+              alt={`Onboarding step ${currentScreen + 1}`}
+              className="w-full max-w-[400px] h-auto object-contain"
+            />
           </div>
 
           {/* Left-aligned Header and Subheader */}
