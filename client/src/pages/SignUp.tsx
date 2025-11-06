@@ -7,6 +7,10 @@ import { EyeIcon, EyeOffIcon, CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
+import nameIllustration from "@assets/name-illustration.png_1762458486073.png";
+import emailIllustration from "@assets/email-illustration.pn_1762458486072.png";
+import passwordIllustration from "@assets/password-illustration.png_1762458486073.png";
+import mailIllustration from "@assets/mail-illustration.png_1762458486073.png";
 
 const passwordRequirements = [
   { label: "At least 8 characters", check: (pwd: string) => pwd.length >= 8 },
@@ -193,11 +197,12 @@ export function SignUp() {
       <div className="space-y-5 flex-1 mt-8">
         {currentStep === 0 && (
           <>
-            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center overflow-hidden border border-white/5 mb-6">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">name-illustration.png</p>
-                <p className="text-xs mt-2">Illustration placeholder</p>
-              </div>
+            <div className="w-full flex items-center justify-center mb-8">
+              <img 
+                src={nameIllustration} 
+                alt="Name illustration" 
+                className="w-full max-w-[280px] h-auto object-contain"
+              />
             </div>
             <Input
               type="text"
@@ -214,11 +219,12 @@ export function SignUp() {
 
         {currentStep === 1 && (
           <>
-            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-green-500/10 to-blue-500/10 flex items-center justify-center overflow-hidden border border-white/5 mb-6">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">email-illustration.png</p>
-                <p className="text-xs mt-2">Illustration placeholder</p>
-              </div>
+            <div className="w-full flex items-center justify-center mb-8">
+              <img 
+                src={emailIllustration} 
+                alt="Email illustration" 
+                className="w-full max-w-[280px] h-auto object-contain"
+              />
             </div>
             <Input
               type="email"
@@ -235,11 +241,12 @@ export function SignUp() {
 
         {currentStep === 2 && (
           <div className="space-y-5">
-            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 flex items-center justify-center overflow-hidden border border-white/5">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">password-illustration.png</p>
-                <p className="text-xs mt-2">Illustration placeholder</p>
-              </div>
+            <div className="w-full flex items-center justify-center mb-6">
+              <img 
+                src={passwordIllustration} 
+                alt="Password illustration" 
+                className="w-full max-w-[280px] h-auto object-contain"
+              />
             </div>
                 <div className="relative">
                   <Input
@@ -310,12 +317,11 @@ export function SignUp() {
 
         {currentStep === 3 && (
           <div className="flex flex-col items-center justify-center py-8">
-            <div className="w-full aspect-[4/3] max-h-[200px] rounded-2xl bg-gradient-to-br from-yellow-500/10 to-orange-500/10 flex items-center justify-center overflow-hidden border border-white/5 mb-6">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">mail-illustration.png</p>
-                <p className="text-xs mt-2">Illustration placeholder</p>
-              </div>
-            </div>
+            <img 
+              src={mailIllustration} 
+              alt="Email sent illustration" 
+              className="w-full max-w-[300px] h-auto object-contain"
+            />
           </div>
         )}
       </div>
