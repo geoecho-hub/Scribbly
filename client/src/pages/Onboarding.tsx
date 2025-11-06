@@ -128,7 +128,7 @@ export function Onboarding() {
             <img 
               src={currentData.image} 
               alt={`Onboarding step ${currentScreen + 1}`}
-              className="w-full max-w-[400px] h-auto object-contain"
+              className="w-full max-w-[400px] h-auto object-contain dark:invert"
             />
           </div>
 

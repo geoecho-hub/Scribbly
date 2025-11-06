@@ -201,7 +201,7 @@ export function SignUp() {
               <img 
                 src={nameIllustration} 
                 alt="Name illustration" 
-                className="w-full max-w-[280px] h-auto object-contain"
+                className="w-full max-w-[280px] h-auto object-contain dark:invert"
               />
             </div>
             <Input
@@ -223,7 +223,7 @@ export function SignUp() {
               <img 
                 src={emailIllustration} 
                 alt="Email illustration" 
-                className="w-full max-w-[280px] h-auto object-contain"
+                className="w-full max-w-[280px] h-auto object-contain dark:invert"
               />
             </div>
             <Input
@@ -245,7 +245,7 @@ export function SignUp() {
               <img 
                 src={passwordIllustration} 
                 alt="Password illustration" 
-                className="w-full max-w-[280px] h-auto object-contain"
+                className="w-full max-w-[280px] h-auto object-contain dark:invert"
               />
             </div>
                 <div className="relative">
@@ -320,7 +320,7 @@ export function SignUp() {
             <img 
               src={mailIllustration} 
               alt="Email sent illustration" 
-              className="w-full max-w-[300px] h-auto object-contain"
+              className="w-full max-w-[300px] h-auto object-contain dark:invert"
             />
           </div>
         )}
