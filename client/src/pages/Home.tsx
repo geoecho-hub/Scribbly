@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, ChevronDownIcon, ChevronUpIcon, PenLineIcon, CheckSquareIcon } from "lucide-react";
+import { PlusIcon, ChevronDownIcon, ChevronUpIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
 import { TaskDialog } from "@/components/TaskDialog";
@@ -8,6 +8,7 @@ import { useScribbles, useTasks, useUpdateTask } from "@/lib/api";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@shared/schema";
 
@@ -65,9 +66,17 @@ export const Home = (): JSX.Element => {
           data-testid={`checkbox-task-${task.id}`}
         />
         <div className="flex-1">
-          <h3 className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
-            {task.title}
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
+              {task.title}
+            </h3>
+            {task.priority === "important" && (
+              <Badge variant="outline" className="flex items-center gap-1 border-orange-500 text-orange-500">
+                <AlertCircleIcon className="h-3 w-3" />
+                Important
+              </Badge>
+            )}
+          </div>
           {task.description && (
             <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
           )}
