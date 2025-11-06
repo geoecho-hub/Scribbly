@@ -68,10 +68,9 @@ export function Calendar() {
         transition={{ duration: 0.3 }}
         className="text-center"
       >
-        <h1 className="text-3xl font-semibold mb-2">Calendar</h1>
-        <p className="text-muted-foreground">View and manage your tasks by date</p>
+        <h1 className="text-3xl font-semibold mb-2 text-left">Calendar</h1>
+        <p className="text-muted-foreground text-left">View and manage your tasks by date</p>
       </motion.div>
-
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -161,7 +160,6 @@ export function Calendar() {
           </CardContent>
         </Card>
       </motion.div>
-
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
