@@ -18,6 +18,7 @@ import { Login } from "@/pages/Login";
 import { SignUp } from "@/pages/SignUp";
 import { HiOutlineHome, HiHome, HiOutlineCalendar, HiCalendar, HiOutlineChatBubbleLeftRight, HiChatBubbleLeftRight, HiOutlineUser, HiUser } from "react-icons/hi2";
 import { cn } from "@/lib/utils";
+import logoImage from "@assets/Logo_1762460700234.png";
 
 const navigation = [
   { name: "Home", path: "/", iconOutline: HiOutlineHome, iconFilled: HiHome },
@@ -35,7 +36,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <img src="/attached_assets/Logo_1762460700234.png" alt="Scribbly Logo" className="h-10 w-auto dark:invert" />
+              <img src={logoImage} alt="Scribbly Logo" className="h-10 w-auto dark:invert" />
             </div>
             <nav className="hidden md:flex gap-1">
               {navigation.map((item) => {
