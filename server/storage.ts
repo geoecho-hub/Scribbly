@@ -11,10 +11,17 @@ import {
   type InsertSuggestedTask,
   type UpdateSuggestedTask,
   type ScribbleWithSuggestions,
+  type ChatSession,
+  type InsertChatSession,
+  type ChatMessage,
+  type InsertChatMessage,
+  type ChatSessionWithMessages,
   users,
   scribbles,
   tasks,
   suggestedTasks,
+  chatSessions,
+  chatMessages,
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { eq, desc } from "drizzle-orm";
@@ -48,6 +55,15 @@ export interface IStorage {
   createSuggestedTask(task: InsertSuggestedTask): Promise<SuggestedTask>;
   updateSuggestedTask(id: string, task: UpdateSuggestedTask): Promise<SuggestedTask | undefined>;
   deleteSuggestedTask(id: string): Promise<boolean>;
+  
+  getChatSessions(): Promise<ChatSession[]>;
+  getChatSession(id: string): Promise<ChatSessionWithMessages | undefined>;
+  createChatSession(session: InsertChatSession): Promise<ChatSession>;
+  updateChatSession(id: string, title: string): Promise<ChatSession | undefined>;
+  deleteChatSession(id: string): Promise<boolean>;
+  
+  getChatMessages(sessionId: string): Promise<ChatMessage[]>;
+  createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
 }
 
 export class DBStorage implements IStorage {
@@ -150,6 +166,46 @@ export class DBStorage implements IStorage {
   async deleteSuggestedTask(id: string): Promise<boolean> {
     const result = await db.delete(suggestedTasks).where(eq(suggestedTasks.id, id));
     return result.rowCount !== null && result.rowCount > 0;
+  }
+  
+  async getChatSessions(): Promise<ChatSession[]> {
+    return db.select().from(chatSessions).orderBy(desc(chatSessions.updatedAt));
+  }
+  
+  async getChatSession(id: string): Promise<ChatSessionWithMessages | undefined> {
+    const [session] = await db.select().from(chatSessions).where(eq(chatSessions.id, id)).limit(1);
+    if (!session) return undefined;
+    
+    const messages = await db.select().from(chatMessages).where(eq(chatMessages.sessionId, id)).orderBy(chatMessages.createdAt);
+    return { ...session, messages };
+  }
+  
+  async createChatSession(insertSession: InsertChatSession): Promise<ChatSession> {
+    const [session] = await db.insert(chatSessions).values(insertSession).returning();
+    return session;
+  }
+  
+  async updateChatSession(id: string, title: string): Promise<ChatSession | undefined> {
+    const [session] = await db
+      .update(chatSessions)
+      .set({ title, updatedAt: new Date() })
+      .where(eq(chatSessions.id, id))
+      .returning();
+    return session;
+  }
+  
+  async deleteChatSession(id: string): Promise<boolean> {
+    const result = await db.delete(chatSessions).where(eq(chatSessions.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+  
+  async getChatMessages(sessionId: string): Promise<ChatMessage[]> {
+    return db.select().from(chatMessages).where(eq(chatMessages.sessionId, sessionId)).orderBy(chatMessages.createdAt);
+  }
+  
+  async createChatMessage(insertMessage: InsertChatMessage): Promise<ChatMessage> {
+    const [message] = await db.insert(chatMessages).values(insertMessage).returning();
+    return message;
   }
 }
 

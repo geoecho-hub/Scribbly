@@ -8,6 +8,8 @@ import {
   updateTaskSchema,
   insertSuggestedTaskSchema,
   updateSuggestedTaskSchema,
+  insertChatSessionSchema,
+  insertChatMessageSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -309,6 +311,109 @@ Response: {"title": "Call mom", "priority": "important"}`,
     } catch (error: any) {
       console.error("AI task creation error:", error);
       res.status(500).json({ message: "Failed to create task from AI" });
+    }
+  });
+
+  app.get("/api/chat-sessions", async (req, res) => {
+    try {
+      const sessions = await storage.getChatSessions();
+      res.json(sessions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch chat sessions" });
+    }
+  });
+
+  app.get("/api/chat-sessions/:id", async (req, res) => {
+    try {
+      const session = await storage.getChatSession(req.params.id);
+      if (!session) {
+        return res.status(404).json({ message: "Chat session not found" });
+      }
+      res.json(session);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch chat session" });
+    }
+  });
+
+  app.post("/api/chat-sessions", async (req, res) => {
+    try {
+      const { title, messages } = req.body;
+      
+      if (!title || typeof title !== "string") {
+        return res.status(400).json({ message: "Title is required" });
+      }
+      
+      if (!messages || !Array.isArray(messages)) {
+        return res.status(400).json({ message: "Messages array is required" });
+      }
+      
+      for (const msg of messages) {
+        if (!msg.role || !msg.content) {
+          return res.status(400).json({ message: "Invalid message format" });
+        }
+        if (msg.role !== "user" && msg.role !== "assistant") {
+          return res.status(400).json({ message: "Invalid message role" });
+        }
+      }
+      
+      const session = await storage.createChatSession({ title });
+      
+      for (const msg of messages) {
+        await storage.createChatMessage({
+          sessionId: session.id,
+          role: msg.role,
+          content: msg.content,
+          taskCreated: msg.taskCreated || false,
+        });
+      }
+      
+      const fullSession = await storage.getChatSession(session.id);
+      res.status(201).json(fullSession);
+    } catch (error: any) {
+      console.error("Chat session creation error:", error);
+      res.status(500).json({ message: error.message || "Failed to create chat session" });
+    }
+  });
+
+  app.patch("/api/chat-sessions/:id", async (req, res) => {
+    try {
+      const { title } = req.body;
+      if (!title || typeof title !== "string") {
+        return res.status(400).json({ message: "Title is required" });
+      }
+      const session = await storage.updateChatSession(req.params.id, title);
+      if (!session) {
+        return res.status(404).json({ message: "Chat session not found" });
+      }
+      res.json(session);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Invalid data" });
+    }
+  });
+
+  app.delete("/api/chat-sessions/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteChatSession(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Chat session not found" });
+      }
+      res.status(204).send();
+    } catch (error: any) {
+      console.error("Chat session deletion error:", error);
+      res.status(500).json({ message: error.message || "Failed to delete chat session" });
+    }
+  });
+
+  app.post("/api/chat-sessions/:id/messages", async (req, res) => {
+    try {
+      const data = insertChatMessageSchema.parse({
+        ...req.body,
+        sessionId: req.params.id,
+      });
+      const message = await storage.createChatMessage(data);
+      res.status(201).json(message);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Invalid message data" });
     }
   });
 

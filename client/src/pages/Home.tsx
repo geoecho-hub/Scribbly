@@ -113,9 +113,11 @@ export const Home = (): JSX.Element => {
 
   const TaskCard = ({ task, index }: { task: Task; index?: number }) => (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: (index || 0) * 0.05 }}
+      layout
+      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9, x: -100 }}
+      transition={{ duration: 0.3, delay: (index || 0) * 0.05, layout: { duration: 0.2 } }}
     >
       <Card className="p-4 bg-card/40 backdrop-blur-xl border-white/10 hover:bg-card/50 transition-all">
         <div className="flex items-start gap-3">
@@ -241,9 +243,11 @@ export const Home = (): JSX.Element => {
             </div>
           ) : (
             <div className="grid gap-3">
-              {activeTasks.slice(0, 5).map((task, index) => (
-                <TaskCard key={task.id} task={task} index={index} />
-              ))}
+              <AnimatePresence mode="popLayout">
+                {activeTasks.slice(0, 5).map((task, index) => (
+                  <TaskCard key={task.id} task={task} index={index} />
+                ))}
+              </AnimatePresence>
               {activeTasks.length > 5 && (
                 <p className="text-center text-sm text-muted-foreground">
                   And {activeTasks.length - 5} more...
@@ -271,9 +275,11 @@ export const Home = (): JSX.Element => {
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
             <div className="grid gap-3">
-              {completedTasks.map((task, index) => (
-                <TaskCard key={task.id} task={task} index={index} />
-              ))}
+              <AnimatePresence mode="popLayout">
+                {completedTasks.map((task, index) => (
+                  <TaskCard key={task.id} task={task} index={index} />
+                ))}
+              </AnimatePresence>
             </div>
           </CollapsibleContent>
         </Collapsible>
