@@ -54,13 +54,17 @@ export const updateScribbleSchema = createInsertSchema(scribbles).omit({
   updatedAt: true,
 }).partial();
 
-export const insertTaskSchema = createInsertSchema(tasks).omit({
+export const insertTaskSchema = createInsertSchema(tasks, {
+  dueDate: z.union([z.string(), z.date()]).optional().nullable().transform((val) => val ? new Date(val) : null),
+}).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
 
-export const updateTaskSchema = createInsertSchema(tasks).omit({
+export const updateTaskSchema = createInsertSchema(tasks, {
+  dueDate: z.union([z.string(), z.date()]).optional().nullable().transform((val) => val ? new Date(val) : null),
+}).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
