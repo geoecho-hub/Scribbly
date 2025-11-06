@@ -6,15 +6,33 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon, FileTextIcon, MicIcon } from "lucide-react";
+import { 
+  UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon, FileTextIcon, MicIcon,
+  LogOut, Shield, HelpCircle, Info, ChevronRightIcon
+} from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/lib/auth";
+import { useLocation } from "wouter";
 import { motion } from "framer-motion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export function Profile() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
-  const [username, setUsername] = useState(localStorage.getItem("username") || "User");
+  const { logout, user } = useAuth();
+  const [, setLocation] = useLocation();
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [username, setUsername] = useState(user?.username || localStorage.getItem("username") || "User");
   const [notifications, setNotifications] = useState(
     localStorage.getItem("notifications") !== "false"
   );
@@ -82,6 +100,15 @@ export function Profile() {
 
   const handleThemeToggle = (checked: boolean) => {
     setTheme(checked ? "dark" : "light");
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setLocation("/login");
+    toast({
+      title: "Logged out",
+      description: "You have been logged out successfully",
+    });
   };
 
   return (
@@ -257,6 +284,121 @@ export function Profile() {
           </CardContent>
         </Card>
       </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.3 }}
+      >
+        <Card className="bg-card/40 backdrop-blur-xl border-white/10">
+          <CardHeader>
+            <CardTitle>About & Support</CardTitle>
+            <CardDescription>App information and help</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <Button
+              variant="ghost"
+              className="w-full justify-between h-14"
+              onClick={() => toast({
+                title: "Privacy Policy",
+                description: "Opening privacy policy...",
+              })}
+              data-testid="button-privacy"
+            >
+              <div className="flex items-center gap-3">
+                <Shield className="h-5 w-5 text-muted-foreground" />
+                <span>Privacy Policy</span>
+              </div>
+              <ChevronRightIcon className="h-5 w-5 text-muted-foreground" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              className="w-full justify-between h-14"
+              onClick={() => toast({
+                title: "Terms of Service",
+                description: "Opening terms of service...",
+              })}
+              data-testid="button-terms"
+            >
+              <div className="flex items-center gap-3">
+                <FileTextIcon className="h-5 w-5 text-muted-foreground" />
+                <span>Terms of Service</span>
+              </div>
+              <ChevronRightIcon className="h-5 w-5 text-muted-foreground" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              className="w-full justify-between h-14"
+              onClick={() => toast({
+                title: "Help & Support",
+                description: "Need help? Contact us at support@scribbly.app",
+              })}
+              data-testid="button-help"
+            >
+              <div className="flex items-center gap-3">
+                <HelpCircle className="h-5 w-5 text-muted-foreground" />
+                <span>Help & Support</span>
+              </div>
+              <ChevronRightIcon className="h-5 w-5 text-muted-foreground" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              className="w-full justify-between h-14"
+              onClick={() => toast({
+                title: "App Info",
+                description: "Scribbly v1.0.0 - Your productivity companion",
+              })}
+              data-testid="button-about"
+            >
+              <div className="flex items-center gap-3">
+                <Info className="h-5 w-5 text-muted-foreground" />
+                <span>About Scribbly</span>
+              </div>
+              <ChevronRightIcon className="h-5 w-5 text-muted-foreground" />
+            </Button>
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.4 }}
+      >
+        <Button
+          variant="destructive"
+          className="w-full h-14 text-base"
+          onClick={() => setShowLogoutDialog(true)}
+          data-testid="button-logout"
+        >
+          <LogOut className="h-5 w-5 mr-2" />
+          Log Out
+        </Button>
+      </motion.div>
+
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You'll need to sign in again to access your scribbles and tasks.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-logout">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleLogout}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-logout"
+            >
+              Log Out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

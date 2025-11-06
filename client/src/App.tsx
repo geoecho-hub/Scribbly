@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
-import { Switch, Route, Link, useLocation } from "wouter";
+import { useEffect } from "react";
+import { Switch, Route, Link, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import { Home } from "@/pages/Home";
 import { Scribbles } from "@/pages/Scribbles";
 import { Tasks } from "@/pages/Tasks";
@@ -123,42 +124,101 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Router() {
+function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
+  const { isAuthenticated, loading } = useAuth();
   const [location] = useLocation();
-  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    const hasSeenOnboarding = localStorage.getItem("onboarding_completed");
+    if (!hasSeenOnboarding) {
+      return <Redirect to="/onboarding" />;
+    }
+    return <Redirect to="/login" />;
+  }
+
+  return <Component />;
+}
+
+function Router() {
+  const { isAuthenticated, loading } = useAuth();
+  const [location] = useLocation();
 
   useEffect(() => {
-    const hasCompletedOnboarding = localStorage.getItem("onboarding_completed");
-    if (!hasCompletedOnboarding && location === "/") {
-      setShowOnboarding(true);
+    if (!loading && isAuthenticated && (location === "/login" || location === "/signup" || location === "/onboarding")) {
+      window.location.href = "/";
     }
-  }, [location]);
+  }, [isAuthenticated, loading, location]);
 
-  const publicRoutes = ["/onboarding", "/login", "/signup"];
-  const isPublicRoute = publicRoutes.includes(location);
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Switch>
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={SignUp} />
-      <Route>
-        {showOnboarding && location === "/" ? (
-          <Onboarding />
-        ) : (
+      <Route path="/">
+        <ProtectedRoute component={() => (
           <Layout>
-            <Switch>
-              <Route path="/" component={Home} />
-              <Route path="/scribbles" component={Scribbles} />
-              <Route path="/tasks" component={Tasks} />
-              <Route path="/calendar" component={Calendar} />
-              <Route path="/profile" component={Profile} />
-              <Route path="/ai-chat" component={AIChat} />
-              <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
-            </Switch>
+            <Home />
           </Layout>
-        )}
+        )} />
       </Route>
+      <Route path="/scribbles">
+        <ProtectedRoute component={() => (
+          <Layout>
+            <Scribbles />
+          </Layout>
+        )} />
+      </Route>
+      <Route path="/tasks">
+        <ProtectedRoute component={() => (
+          <Layout>
+            <Tasks />
+          </Layout>
+        )} />
+      </Route>
+      <Route path="/calendar">
+        <ProtectedRoute component={() => (
+          <Layout>
+            <Calendar />
+          </Layout>
+        )} />
+      </Route>
+      <Route path="/profile">
+        <ProtectedRoute component={() => (
+          <Layout>
+            <Profile />
+          </Layout>
+        )} />
+      </Route>
+      <Route path="/ai-chat">
+        <ProtectedRoute component={() => (
+          <Layout>
+            <AIChat />
+          </Layout>
+        )} />
+      </Route>
+      <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
     </Switch>
   );
 }
@@ -167,10 +227,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

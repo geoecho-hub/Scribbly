@@ -57,10 +57,12 @@ export function Onboarding() {
   };
 
   const handleGetStarted = () => {
+    localStorage.setItem("onboarding_completed", "true");
     setLocation("/signup");
   };
 
   const handleLogin = () => {
+    localStorage.setItem("onboarding_completed", "true");
     setLocation("/login");
   };
 

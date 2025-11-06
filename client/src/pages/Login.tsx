@@ -7,11 +7,12 @@ import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
 
 export function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,28 +23,12 @@ export function Login() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiRequest("POST", "/api/auth/login", {
-        email,
-        password,
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem("username", data.username);
-        localStorage.setItem("onboarding_completed", "true");
-        setLocation("/");
-      } else {
-        const data = await response.json();
-        toast({
-          title: "Error",
-          description: data.message || "Invalid credentials",
-          variant: "destructive",
-        });
-      }
+      await login(email, password);
+      setLocation("/");
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.message || "Something went wrong",
+        description: error.message || "Invalid credentials",
         variant: "destructive",
       });
     } finally {

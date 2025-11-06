@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { EyeIcon, EyeOffIcon, CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
 
 const passwordRequirements = [
   { label: "At least 8 characters", check: (pwd: string) => pwd.length >= 8 },
@@ -18,6 +18,7 @@ const passwordRequirements = [
 export function SignUp() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { signup } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(0);
   const [name, setName] = useState("");
@@ -77,28 +78,13 @@ export function SignUp() {
       
       setIsSubmitting(true);
       try {
-        const response = await apiRequest("POST", "/api/auth/signup", {
-          username: name,
-          email,
-          password,
-        });
-        
-        if (response.ok) {
-          localStorage.setItem("username", name);
-          setDirection(1);
-          setCurrentStep(3);
-        } else {
-          const data = await response.json();
-          toast({
-            title: "Error",
-            description: data.message || "Failed to create account",
-            variant: "destructive",
-          });
-        }
+        await signup(name, email, password);
+        setDirection(1);
+        setCurrentStep(3);
       } catch (error: any) {
         toast({
           title: "Error",
-          description: error.message || "Something went wrong",
+          description: error.message || "Failed to create account",
           variant: "destructive",
         });
       } finally {
