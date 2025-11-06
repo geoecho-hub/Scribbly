@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Home } from "@/pages/Home";
 import { Scribbles } from "@/pages/Scribbles";
@@ -37,6 +38,10 @@ function Layout({ children }: { children: React.ReactNode }) {
               {navigation.map((item) => {
                 const Icon = item.icon;
                 const isActive = location === item.path;
+                const isProfile = item.path === "/profile";
+                const username = localStorage.getItem("username") || "User";
+                const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+                
                 return (
                   <Link key={item.path} href={item.path}>
                     <span
@@ -47,7 +52,18 @@ function Layout({ children }: { children: React.ReactNode }) {
                           : "text-foreground hover:bg-secondary"
                       )}
                     >
-                      <Icon className="h-5 w-5" />
+                      {isProfile ? (
+                        <Avatar className="h-5 w-5">
+                          <AvatarFallback className={cn(
+                            "text-xs font-medium",
+                            isActive ? "bg-white text-[#4285f4]" : "bg-[#4285f4] text-white"
+                          )}>
+                            {initials}
+                          </AvatarFallback>
+                        </Avatar>
+                      ) : (
+                        <Icon className="h-5 w-5" />
+                      )}
                       <span className="font-medium">{item.name}</span>
                     </span>
                   </Link>
@@ -67,6 +83,10 @@ function Layout({ children }: { children: React.ReactNode }) {
           {navigation.map((item) => {
             const Icon = item.icon;
             const isActive = location === item.path;
+            const isProfile = item.path === "/profile";
+            const username = localStorage.getItem("username") || "User";
+            const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+            
             return (
               <Link key={item.path} href={item.path}>
                 <span
@@ -75,7 +95,18 @@ function Layout({ children }: { children: React.ReactNode }) {
                     isActive ? "text-[#4285f4]" : "text-muted-foreground"
                   )}
                 >
-                  <Icon className={cn("h-6 w-6", isActive && "stroke-[2.5]")} />
+                  {isProfile ? (
+                    <Avatar className="h-6 w-6">
+                      <AvatarFallback className={cn(
+                        "text-xs font-medium",
+                        isActive ? "bg-[#4285f4] text-white" : "bg-muted text-muted-foreground"
+                      )}>
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <Icon className={cn("h-6 w-6", isActive && "stroke-[2.5]")} />
+                  )}
                   <span className="text-xs font-medium">{item.name}</span>
                 </span>
               </Link>

@@ -6,6 +6,14 @@ Scribbly is a full-stack note-taking application with AI-powered features. Users
 
 ## Recent Changes (Nov 6, 2025)
 
+### Latest Updates
+- **Navigation Restructure**: Removed Scribbles and Tasks from navigation bar. Now showing: Home, Calendar, Profile (avatar), and AI Chat. Tasks and Scribbles are accessed from the Home page.
+- **Profile Page**: New dedicated profile page integrating all settings (dark mode, notifications, auto-summaries, voice input) with user avatar display.
+- **AI Chat**: Full ChatGPT-style conversational AI interface using Replit's OpenAI AI Integrations (gpt-5 model). Features real-time streaming-like responses, message history, and chat management.
+- **Home Page Updates**: Changed heading to "Let's get it done" with subtitle "All your tasks and scribbles await". Maintained collapsible sections for tasks and scribbles.
+- **Framer Motion Animations**: Added consistent entrance animations across Home, Tasks, Scribbles, Profile, and AI Chat pages with staggered effects.
+
+### Earlier Updates
 - **Data Model Restructure**: Tasks are now independent from scribbles. Scribbles are quick thoughts that AI analyzes to suggest tasks.
 - **Dark Mode**: Implemented fully functional dark mode with theme provider and localStorage persistence.
 - **Settings**: All settings toggles now functional (dark mode, notifications, AI preferences).
@@ -40,10 +48,11 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 - Local React state for UI interactions
 
 **Component Organization**
-- Page components: Scribbles, Tasks, AI, Calendar, Settings
-- Reusable components: ScribbleCard, ScribbleDialog, TaskDialog, QuickAddTask, Onboarding, ThemeProvider
+- Page components: Home, Scribbles, Tasks, Calendar, Profile, AIChat
+- Reusable components: ScribbleCard, ScribbleDialog, TaskDialog, Onboarding, ThemeProvider
 - Full shadcn/ui component library integration (40+ components)
 - Dark mode support via ThemeProvider with localStorage persistence
+- Framer Motion animations for page transitions and element entrance effects
 
 ### Backend Architecture
 
@@ -53,9 +62,9 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 - Custom middleware for request logging with response capture
 
 **API Design**
-- RESTful endpoints for scribbles and tasks
+- RESTful endpoints for scribbles, tasks, and suggested tasks
 - CRUD operations: GET, POST, PATCH, DELETE
-- Nested resource structure (tasks belong to scribbles)
+- AI endpoints: POST /api/scribbles/:id/summary, POST /api/ai/chat
 - Validation using Zod schemas from shared directory
 
 **Development Environment**
@@ -91,11 +100,14 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 ### External Dependencies
 
 **AI Integration**
-- OpenAI API for generating AI summaries of scribbles
+- Replit OpenAI AI Integrations for AI-powered features
+- GPT-5 model for conversational AI chat
 - Configuration via environment variables:
   - `AI_INTEGRATIONS_OPENAI_API_KEY`
   - `AI_INTEGRATIONS_OPENAI_BASE_URL`
-- API endpoint: POST /api/scribbles/:id/summary
+- API endpoints: 
+  - POST /api/scribbles/:id/summary (AI scribble summaries)
+  - POST /api/ai/chat (conversational AI chat)
 
 **Database Service**
 - Neon Serverless PostgreSQL

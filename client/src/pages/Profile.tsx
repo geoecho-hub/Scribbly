@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon } from "lucide-react";
+import { UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon, FileTextIcon, MicIcon } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -20,6 +20,12 @@ export function Profile() {
   );
   const [aiSuggestions, setAiSuggestions] = useState(
     localStorage.getItem("aiSuggestions") !== "false"
+  );
+  const [autoSummaries, setAutoSummaries] = useState(
+    localStorage.getItem("autoSummaries") !== "false"
+  );
+  const [voiceInput, setVoiceInput] = useState(
+    localStorage.getItem("voiceInput") !== "false"
   );
 
   const handleSaveProfile = () => {
@@ -49,6 +55,28 @@ export function Profile() {
       description: checked
         ? "AI will analyze your scribbles"
         : "AI suggestions are turned off",
+    });
+  };
+
+  const handleAutoSummariesToggle = (checked: boolean) => {
+    setAutoSummaries(checked);
+    localStorage.setItem("autoSummaries", String(checked));
+    toast({
+      title: checked ? "Auto-summaries enabled" : "Auto-summaries disabled",
+      description: checked
+        ? "AI will automatically summarize your scribbles"
+        : "Auto-summaries are turned off",
+    });
+  };
+
+  const handleVoiceInputToggle = (checked: boolean) => {
+    setVoiceInput(checked);
+    localStorage.setItem("voiceInput", String(checked));
+    toast({
+      title: checked ? "Voice input enabled" : "Voice input disabled",
+      description: checked
+        ? "You can use voice to create scribbles"
+        : "Voice input is turned off",
     });
   };
 
@@ -184,6 +212,46 @@ export function Profile() {
                 checked={aiSuggestions}
                 onCheckedChange={handleAISuggestionsToggle}
                 data-testid="switch-ai-suggestions"
+              />
+            </div>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <FileTextIcon className="h-5 w-5 text-muted-foreground" />
+                <div>
+                  <Label htmlFor="auto-summaries">Auto-Summaries</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Automatically generate AI summaries for scribbles
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="auto-summaries"
+                checked={autoSummaries}
+                onCheckedChange={handleAutoSummariesToggle}
+                data-testid="switch-auto-summaries"
+              />
+            </div>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <MicIcon className="h-5 w-5 text-muted-foreground" />
+                <div>
+                  <Label htmlFor="voice-input">Voice Input</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Enable voice-to-text for creating scribbles
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="voice-input"
+                checked={voiceInput}
+                onCheckedChange={handleVoiceInputToggle}
+                data-testid="switch-voice-input"
               />
             </div>
           </CardContent>
