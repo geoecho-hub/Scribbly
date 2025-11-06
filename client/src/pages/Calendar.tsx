@@ -61,15 +61,14 @@ export function Calendar() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 px-4">
+    <div className="max-w-4xl mx-auto px-6 space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="text-center"
       >
-        <h1 className="text-3xl font-semibold mb-2 text-left">Calendar</h1>
-        <p className="text-muted-foreground text-left">View and manage your tasks by date</p>
+        <h1 className="text-3xl font-semibold mb-2">Calendar</h1>
+        <p className="text-muted-foreground">View and manage your tasks by date</p>
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
