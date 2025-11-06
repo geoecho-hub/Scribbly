@@ -1,0 +1,194 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
+import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
+
+export function Profile() {
+  const { theme, setTheme } = useTheme();
+  const { toast } = useToast();
+  const [username, setUsername] = useState(localStorage.getItem("username") || "User");
+  const [notifications, setNotifications] = useState(
+    localStorage.getItem("notifications") !== "false"
+  );
+  const [aiSuggestions, setAiSuggestions] = useState(
+    localStorage.getItem("aiSuggestions") !== "false"
+  );
+
+  const handleSaveProfile = () => {
+    localStorage.setItem("username", username);
+    toast({
+      title: "Profile saved",
+      description: "Your profile has been updated successfully",
+    });
+  };
+
+  const handleNotificationsToggle = (checked: boolean) => {
+    setNotifications(checked);
+    localStorage.setItem("notifications", String(checked));
+    toast({
+      title: checked ? "Notifications enabled" : "Notifications disabled",
+      description: checked
+        ? "You will receive task reminders"
+        : "You won't receive task reminders",
+    });
+  };
+
+  const handleAISuggestionsToggle = (checked: boolean) => {
+    setAiSuggestions(checked);
+    localStorage.setItem("aiSuggestions", String(checked));
+    toast({
+      title: checked ? "AI suggestions enabled" : "AI suggestions disabled",
+      description: checked
+        ? "AI will analyze your scribbles"
+        : "AI suggestions are turned off",
+    });
+  };
+
+  const handleThemeToggle = (checked: boolean) => {
+    setTheme(checked ? "dark" : "light");
+  };
+
+  return (
+    <div className="space-y-6 max-w-2xl mx-auto">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <h1 className="text-3xl font-semibold mb-2">Profile</h1>
+        <p className="text-muted-foreground">Manage your account and preferences</p>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle>Account Information</CardTitle>
+            <CardDescription>Update your personal details</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center gap-6">
+              <Avatar className="h-20 w-20">
+                <AvatarFallback className="bg-[#4285f4] text-white text-2xl">
+                  <UserCircle2Icon className="h-12 w-12" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 space-y-2">
+                <Label htmlFor="username">Display Name</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Enter your name"
+                    data-testid="input-username"
+                  />
+                  <Button onClick={handleSaveProfile} data-testid="button-save-profile">
+                    <SaveIcon className="h-4 w-4 mr-2" />
+                    Save
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.2 }}
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle>Preferences</CardTitle>
+            <CardDescription>Customize your experience</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {theme === "dark" ? (
+                  <MoonIcon className="h-5 w-5 text-muted-foreground" />
+                ) : (
+                  <SunIcon className="h-5 w-5 text-muted-foreground" />
+                )}
+                <div>
+                  <Label htmlFor="dark-mode">Dark Mode</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Switch between light and dark themes
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="dark-mode"
+                checked={theme === "dark"}
+                onCheckedChange={handleThemeToggle}
+                data-testid="switch-dark-mode"
+              />
+            </div>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <BellIcon className="h-5 w-5 text-muted-foreground" />
+                <div>
+                  <Label htmlFor="notifications">Notifications</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Receive reminders for due tasks
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="notifications"
+                checked={notifications}
+                onCheckedChange={handleNotificationsToggle}
+                data-testid="switch-notifications"
+              />
+            </div>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <svg
+                  className="h-5 w-5 text-muted-foreground"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                <div>
+                  <Label htmlFor="ai-suggestions">AI Task Suggestions</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Let AI analyze your scribbles for task ideas
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="ai-suggestions"
+                checked={aiSuggestions}
+                onCheckedChange={handleAISuggestionsToggle}
+                data-testid="switch-ai-suggestions"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}

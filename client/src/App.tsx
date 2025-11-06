@@ -9,17 +9,17 @@ import { Home } from "@/pages/Home";
 import { Scribbles } from "@/pages/Scribbles";
 import { Tasks } from "@/pages/Tasks";
 import { Calendar } from "@/pages/Calendar";
-import { Settings } from "@/pages/Settings";
+import { Profile } from "@/pages/Profile";
+import { AIChat } from "@/pages/AIChat";
 import { Onboarding } from "@/components/Onboarding";
-import { HomeIcon, Edit2Icon, CheckSquareIcon, CalendarIcon, SettingsIcon } from "lucide-react";
+import { HomeIcon, CalendarIcon, MessageSquareIcon, UserCircle2Icon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Home", path: "/", icon: HomeIcon },
-  { name: "Scribbles", path: "/scribbles", icon: Edit2Icon },
-  { name: "Tasks", path: "/tasks", icon: CheckSquareIcon },
   { name: "Calendar", path: "/calendar", icon: CalendarIcon },
-  { name: "Settings", path: "/settings", icon: SettingsIcon },
+  { name: "AI Chat", path: "/ai-chat", icon: MessageSquareIcon },
+  { name: "Profile", path: "/profile", icon: UserCircle2Icon },
 ];
 
 function Layout({ children }: { children: React.ReactNode }) {
@@ -111,7 +111,8 @@ function Router() {
           <Route path="/scribbles" component={Scribbles} />
           <Route path="/tasks" component={Tasks} />
           <Route path="/calendar" component={Calendar} />
-          <Route path="/settings" component={Settings} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/ai-chat" component={AIChat} />
           <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
         </Switch>
       </Layout>

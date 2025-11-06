@@ -154,8 +154,8 @@ export const Home = (): JSX.Element => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold mb-2">Home</h1>
-        <p className="text-muted-foreground">Your scribbles and tasks at a glance</p>
+        <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
+        <p className="text-muted-foreground">All your tasks and scribbles await</p>
       </div>
 
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
