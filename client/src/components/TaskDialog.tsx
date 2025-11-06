@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateTask, useUpdateTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, MicIcon, MicOffIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,11 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState<Date | undefined>();
   const [priority, setPriority] = useState<"normal" | "important">("normal");
+  const [isListeningTitle, setIsListeningTitle] = useState(false);
+  const [isListeningDescription, setIsListeningDescription] = useState(false);
   const { toast } = useToast();
+  const recognitionTitleRef = useRef<any>(null);
+  const recognitionDescriptionRef = useRef<any>(null);
   
   const createMutation = useCreateTask();
   const updateMutation = useUpdateTask();
@@ -39,6 +43,117 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setPriority((task?.priority as "normal" | "important") || "normal");
     }
   }, [open, task]);
+
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      
+      recognitionTitleRef.current = new SpeechRecognition();
+      recognitionTitleRef.current.continuous = false;
+      recognitionTitleRef.current.interimResults = false;
+      recognitionTitleRef.current.lang = 'en-US';
+      recognitionTitleRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setTitle(transcript);
+        setIsListeningTitle(false);
+      };
+      recognitionTitleRef.current.onerror = () => {
+        setIsListeningTitle(false);
+        toast({
+          title: "Voice input error",
+          description: "Could not process voice input. Please try again.",
+          variant: "destructive",
+        });
+      };
+      recognitionTitleRef.current.onend = () => {
+        setIsListeningTitle(false);
+      };
+
+      recognitionDescriptionRef.current = new SpeechRecognition();
+      recognitionDescriptionRef.current.continuous = false;
+      recognitionDescriptionRef.current.interimResults = false;
+      recognitionDescriptionRef.current.lang = 'en-US';
+      recognitionDescriptionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setDescription(transcript);
+        setIsListeningDescription(false);
+      };
+      recognitionDescriptionRef.current.onerror = () => {
+        setIsListeningDescription(false);
+        toast({
+          title: "Voice input error",
+          description: "Could not process voice input. Please try again.",
+          variant: "destructive",
+        });
+      };
+      recognitionDescriptionRef.current.onend = () => {
+        setIsListeningDescription(false);
+      };
+    }
+
+    return () => {
+      if (recognitionTitleRef.current) {
+        recognitionTitleRef.current.stop();
+      }
+      if (recognitionDescriptionRef.current) {
+        recognitionDescriptionRef.current.stop();
+      }
+    };
+  }, [toast]);
+
+  const toggleVoiceInputTitle = () => {
+    if (!recognitionTitleRef.current) {
+      toast({
+        title: "Voice input not supported",
+        description: "Your browser doesn't support voice input.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isListeningTitle) {
+      recognitionTitleRef.current.stop();
+      setIsListeningTitle(false);
+    } else {
+      if (recognitionDescriptionRef.current && isListeningDescription) {
+        recognitionDescriptionRef.current.stop();
+        setIsListeningDescription(false);
+      }
+      recognitionTitleRef.current.start();
+      setIsListeningTitle(true);
+      toast({
+        title: "Listening...",
+        description: "Speak the task title now",
+      });
+    }
+  };
+
+  const toggleVoiceInputDescription = () => {
+    if (!recognitionDescriptionRef.current) {
+      toast({
+        title: "Voice input not supported",
+        description: "Your browser doesn't support voice input.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isListeningDescription) {
+      recognitionDescriptionRef.current.stop();
+      setIsListeningDescription(false);
+    } else {
+      if (recognitionTitleRef.current && isListeningTitle) {
+        recognitionTitleRef.current.stop();
+        setIsListeningTitle(false);
+      }
+      recognitionDescriptionRef.current.start();
+      setIsListeningDescription(true);
+      toast({
+        title: "Listening...",
+        description: "Speak the description now",
+      });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,25 +210,53 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="task-title">Task</Label>
-              <Input
-                id="task-title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter task..."
-                required
-                data-testid="input-task-title"
-              />
+              <div className="relative">
+                <Input
+                  id="task-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Enter task..."
+                  required
+                  data-testid="input-task-title"
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={toggleVoiceInputTitle}
+                  className={`absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 ${
+                    isListeningTitle ? "text-primary animate-pulse" : ""
+                  }`}
+                >
+                  {isListeningTitle ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
+                </Button>
+              </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="task-description">Description</Label>
-              <Textarea
-                id="task-description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add details..."
-                rows={3}
-                data-testid="input-task-description"
-              />
+              <div className="relative">
+                <Textarea
+                  id="task-description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Add details..."
+                  rows={3}
+                  data-testid="input-task-description"
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={toggleVoiceInputDescription}
+                  className={`absolute right-1 top-2 h-8 w-8 ${
+                    isListeningDescription ? "text-primary animate-pulse" : ""
+                  }`}
+                >
+                  {isListeningDescription ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
+                </Button>
+              </div>
             </div>
             <div className="grid gap-2">
               <Label>Due Date</Label>
