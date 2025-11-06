@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 
@@ -86,8 +84,8 @@ export function Onboarding() {
 
   const variants = {
     enter: (direction: number) => ({
-      x: direction > 0 ? 1000 : -1000,
-      opacity: 0,
+      x: direction > 0 ? "100%" : "-100%",
+      opacity: 1,
     }),
     center: {
       zIndex: 1,
@@ -96,113 +94,93 @@ export function Onboarding() {
     },
     exit: (direction: number) => ({
       zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
-      opacity: 0,
+      x: direction < 0 ? "100%" : "-100%",
+      opacity: 1,
     }),
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 overflow-hidden">
-        <div
-          className="pt-6 md:pt-8 px-8 md:px-12 pb-4 md:pb-6 h-full flex flex-col"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+    <div 
+      className="min-h-screen bg-background flex flex-col"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      <AnimatePresence initial={false} custom={direction} mode="wait">
+        <motion.div
+          key={currentScreen}
+          custom={direction}
+          variants={variants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{
+            x: { type: "tween", ease: "easeInOut", duration: 0.4 },
+          }}
+          className="px-6 pt-12 md:pt-16"
         >
-          <AnimatePresence initial={false} custom={direction} mode="wait">
+          {/* Image at Top - fills screen width with margins */}
+          <div className="w-full aspect-square max-h-[45vh] rounded-3xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center overflow-hidden border border-white/5">
+            <div className="text-center text-muted-foreground">
+              <p className="text-sm">{currentData.image}</p>
+              <p className="text-xs mt-2">Image placeholder</p>
+            </div>
+          </div>
+
+          {/* Left-aligned Header and Subheader */}
+          <div className="mt-8 md:mt-10 space-y-3">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-left">
+              {currentData.title}
+            </h1>
+            <p className="text-base md:text-lg leading-7 text-muted-foreground text-left">
+              {currentData.description}
+            </p>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Indicator - stays visible at all times */}
+      <div className="px-6 mt-6">
+        <div className="flex gap-2">
+          {onboardingScreens.map((_, index) => (
             <motion.div
-              key={currentScreen}
-              custom={direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                x: { type: "spring", stiffness: 260, damping: 20 },
-                opacity: { duration: 0.3 },
+              key={index}
+              initial={false}
+              animate={{
+                width: index === currentScreen ? 32 : 8,
+                backgroundColor: index === currentScreen ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.3)",
               }}
-              className="flex flex-col h-full"
-            >
-              <div className="flex-[0_0_40%] min-h-[220px] md:min-h-[260px] w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
-                <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
-                  <div className="text-center text-muted-foreground">
-                    <p className="text-sm">{currentData.image}</p>
-                    <p className="text-xs mt-2">Image placeholder</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4 md:space-y-5 text-left mt-10 md:mt-12">
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{currentData.title}</h1>
-                <p className="text-base md:text-lg leading-7 md:leading-8 text-muted-foreground/90">
-                  {currentData.description}
-                </p>
-              </div>
-
-              <div className="flex-1" />
-
-              <div className="mt-auto flex flex-col gap-6 md:gap-8">
-                <div className="flex justify-center gap-3">
-                  {onboardingScreens.map((_, index) => (
-                    <div
-                      key={index}
-                      className={`h-2 rounded-full transition-all duration-300 ${
-                        index === currentScreen
-                          ? "w-8 bg-primary"
-                          : "w-2 bg-muted"
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                <div className="space-y-4 md:space-y-5 pt-2 md:pt-3">
-                  <Button
-                    onClick={isLastScreen ? handleGetStarted : handleNext}
-                    className="w-full h-12 bg-primary hover:bg-primary/90 text-base font-medium"
-                    data-testid="button-get-started"
-                  >
-                    {isLastScreen ? "Get Started" : "Next"}
-                  </Button>
-                  <Button
-                    onClick={handleLogin}
-                    variant="ghost"
-                    className="w-full h-12 text-base"
-                    data-testid="button-login"
-                  >
-                    I already have an account
-                  </Button>
-                </div>
-
-                {currentScreen > 0 && (
-                  <div className="flex justify-between pt-4">
-                    <Button
-                      onClick={handlePrevious}
-                      variant="ghost"
-                      size="icon"
-                      className="h-10 w-10"
-                      data-testid="button-previous"
-                    >
-                      <ChevronLeftIcon className="h-6 w-6" />
-                    </Button>
-                    {!isLastScreen && (
-                      <Button
-                        onClick={handleNext}
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10"
-                        data-testid="button-next"
-                      >
-                        <ChevronRightIcon className="h-6 w-6" />
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+              transition={{
+                duration: 0.4,
+                ease: "easeInOut",
+              }}
+              className="h-2 rounded-full"
+            />
+          ))}
         </div>
-      </Card>
+      </div>
+
+      {/* Spacer to push buttons to bottom */}
+      <div className="flex-1" />
+
+      {/* Buttons at Bottom with spacing */}
+      <div className="px-6 pb-8 md:pb-10 space-y-3">
+        <Button
+          onClick={isLastScreen ? handleGetStarted : handleNext}
+          className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+          data-testid="button-get-started"
+        >
+          {isLastScreen ? "Get Started" : "Next"}
+        </Button>
+        <Button
+          onClick={handleLogin}
+          variant="ghost"
+          className="w-full h-14 text-base rounded-xl"
+          data-testid="button-login"
+        >
+          I already have an account
+        </Button>
+      </div>
     </div>
   );
 }

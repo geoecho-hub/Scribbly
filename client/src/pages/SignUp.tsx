@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { EyeIcon, EyeOffIcon, CheckIcon } from "lucide-react";
@@ -33,22 +32,18 @@ export function SignUp() {
     {
       title: "Hey there! What should we call you?!",
       subtitle: "Pick a name, nickname, or superhero alias — your call!",
-      illustration: "name-illustration.png",
     },
     {
       title: "Don't be shy",
       subtitle: "Pop in your email so we know it's really you.",
-      illustration: "email-illustration.png",
     },
     {
       title: "Let's set a password",
       subtitle: "Make it strong enough to keep out the nosy ones.",
-      illustration: "password-illustration.png",
     },
     {
-      title: "Mail is on it's way!",
+      title: "Mail is on its way!",
       subtitle: "Open your inbox, click the magic link, and boom — you're in.",
-      illustration: "mail-illustration.png",
     },
   ];
 
@@ -129,239 +124,239 @@ export function SignUp() {
 
   const variants = {
     enter: (direction: number) => ({
-      x: direction > 0 ? 1000 : -1000,
-      opacity: 0,
-      scale: 0.9,
+      x: direction > 0 ? "100%" : "-100%",
+      opacity: 1,
     }),
     center: {
       zIndex: 1,
       x: 0,
       opacity: 1,
-      scale: 1,
     },
     exit: (direction: number) => ({
       zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
-      opacity: 0,
-      scale: 0.9,
+      x: direction < 0 ? "100%" : "-100%",
+      opacity: 1,
     }),
   };
 
   const strength = getPasswordStrength();
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
-      >
-        <Card className="pt-6 md:pt-8 px-8 md:px-12 pb-4 md:pb-6 h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 flex flex-col">
-          <AnimatePresence initial={false} custom={direction} mode="wait">
+    <div className="min-h-screen bg-background flex flex-col px-6">
+      <AnimatePresence initial={false} custom={direction} mode="wait">
+        <motion.div
+          key={currentStep}
+          custom={direction}
+          variants={variants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{
+            x: { type: "tween", ease: "easeInOut", duration: 0.4 },
+          }}
+          className="pt-16 md:pt-20"
+        >
+          {/* Header */}
+          <div className="space-y-3">
+            <h1 className="text-4xl md:text-5xl font-bold text-left">
+              {currentStepData.title}
+            </h1>
+            <p className="text-lg text-muted-foreground text-left">
+              {currentStepData.subtitle}
+            </p>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Indicator - stays visible at all times */}
+      <div className="mt-6">
+        <div className="flex gap-2">
+          {steps.map((_, index) => (
             <motion.div
-              key={currentStep}
-              custom={direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                x: { type: "spring", stiffness: 260, damping: 20 },
-                opacity: { duration: 0.3 },
-                scale: { duration: 0.3 },
+              key={index}
+              initial={false}
+              animate={{
+                width: index === currentStep ? 32 : 8,
+                backgroundColor: index === currentStep ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.3)",
               }}
-              className="flex flex-col h-full"
-            >
-              <div className="flex-[0_0_35%] min-h-[200px] md:min-h-[240px] w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
-                <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
-                  <div className="text-center text-muted-foreground">
-                    <p className="text-sm">{currentStepData.illustration}</p>
-                    <p className="text-xs mt-2">Illustration placeholder</p>
-                  </div>
+              transition={{
+                duration: 0.4,
+                ease: "easeInOut",
+              }}
+              className="h-2 rounded-full"
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Input Section */}
+      <div className="space-y-5 flex-1 mt-8">
+            {currentStep === 0 && (
+              <Input
+                type="text"
+                placeholder="Username"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleNext()}
+                autoFocus
+                className="h-14 text-base rounded-xl"
+                data-testid="input-name"
+              />
+            )}
+
+            {currentStep === 1 && (
+              <Input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleNext()}
+                autoFocus
+                className="h-14 text-base rounded-xl"
+                data-testid="input-email"
+              />
+            )}
+
+            {currentStep === 2 && (
+              <div className="space-y-5">
+                <div className="relative">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleNext()}
+                    autoFocus
+                    className="h-14 text-base rounded-xl pr-12"
+                    data-testid="input-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    data-testid="button-toggle-password"
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon className="h-5 w-5" />
+                    ) : (
+                      <EyeIcon className="h-5 w-5" />
+                    )}
+                  </button>
                 </div>
-              </div>
-
-              <div className="space-y-4 md:space-y-5 text-left mt-8 md:mt-10">
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{currentStepData.title}</h1>
-                <p className="text-base md:text-lg leading-7 md:leading-8 text-muted-foreground/90">
-                  {currentStepData.subtitle}
-                </p>
-              </div>
-
-              <div className="flex-1" />
-
-              <div className="space-y-4">
-                {currentStep === 0 && (
-                  <div className="space-y-2">
-                    <Input
-                      type="text"
-                      placeholder="Username"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                      autoFocus
-                      className="h-12"
-                      data-testid="input-name"
-                    />
-                  </div>
-                )}
-
-                {currentStep === 1 && (
-                  <div className="space-y-2">
-                    <Input
-                      type="email"
-                      placeholder="Email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                      autoFocus
-                      className="h-12"
-                      data-testid="input-email"
-                    />
-                  </div>
-                )}
-
-                {currentStep === 2 && (
-                  <div className="space-y-4">
-                    <div className="relative">
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && handleNext()}
-                        autoFocus
-                        className="h-12 pr-10"
-                        data-testid="input-password"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                        data-testid="button-toggle-password"
-                      >
-                        {showPassword ? (
-                          <EyeOffIcon className="h-5 w-5" />
-                        ) : (
-                          <EyeIcon className="h-5 w-5" />
-                        )}
-                      </button>
-                    </div>
-                    {password && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-muted-foreground">
-                            Password strength:
-                          </span>
-                          <span className={cn("text-sm font-medium", strength.color)}>
-                            {strength.label}
-                          </span>
-                        </div>
-                        <div className="space-y-2">
-                          {passwordRequirements.map((req, idx) => (
-                            <div key={idx} className="flex items-center gap-2 text-sm">
-                              <div
-                                className={cn(
-                                  "h-4 w-4 rounded-full flex items-center justify-center transition-colors",
-                                  req.check(password)
-                                    ? "bg-green-500 text-white"
-                                    : "bg-muted"
-                                )}
-                              >
-                                {req.check(password) && (
-                                  <CheckIcon className="h-3 w-3" />
-                                )}
-                              </div>
-                              <span
-                                className={cn(
-                                  "transition-colors",
-                                  req.check(password)
-                                    ? "text-foreground"
-                                    : "text-muted-foreground"
-                                )}
-                              >
-                                {req.label}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {currentStep === 3 && (
-                  <div className="space-y-4">
-                    <Button
-                      onClick={handleLogin}
-                      className="w-full h-12 bg-primary hover:bg-primary/90"
-                      data-testid="button-login"
-                    >
-                      Go to Login
-                    </Button>
-                    <div className="flex items-center justify-between">
-                      <Button
-                        onClick={handleResend}
-                        variant="link"
-                        className="p-0 h-auto text-sm"
-                        disabled={!canResend}
-                        data-testid="button-resend"
-                      >
-                        Didn't get the email? Resend
-                      </Button>
-                      {!canResend && (
-                        <span className="text-sm text-muted-foreground">
-                          {resendCounter}s
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {currentStep < 3 && (
+                {password && (
                   <div className="space-y-3">
-                    <Button
-                      onClick={handleNext}
-                      disabled={
-                        (currentStep === 0 && !name.trim()) ||
-                        (currentStep === 1 && !email.trim()) ||
-                        (currentStep === 2 && !isPasswordValid()) ||
-                        isSubmitting
-                      }
-                      className="w-full h-12 bg-primary hover:bg-primary/90"
-                      data-testid="button-next"
-                    >
-                      {isSubmitting ? "Creating account..." : "Continue"}
-                    </Button>
-                    {currentStep > 0 && (
-                      <Button
-                        onClick={handlePrevious}
-                        variant="ghost"
-                        className="w-full h-12"
-                        disabled={isSubmitting}
-                        data-testid="button-back"
-                      >
-                        Back
-                      </Button>
-                    )}
-                    {currentStep === 0 && (
-                      <Button
-                        onClick={() => setLocation("/login")}
-                        variant="ghost"
-                        className="w-full h-12"
-                        data-testid="button-login-link"
-                      >
-                        I already have an account
-                      </Button>
-                    )}
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">
+                        Password strength:
+                      </span>
+                      <span className={cn("text-sm font-medium", strength.color)}>
+                        {strength.label}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {passwordRequirements.map((req, idx) => (
+                        <div key={idx} className="flex items-center gap-2 text-sm">
+                          <div
+                            className={cn(
+                              "h-4 w-4 rounded-full flex items-center justify-center transition-colors",
+                              req.check(password)
+                                ? "bg-green-500 text-white"
+                                : "bg-muted"
+                            )}
+                          >
+                            {req.check(password) && (
+                              <CheckIcon className="h-3 w-3" />
+                            )}
+                          </div>
+                          <span
+                            className={cn(
+                              "transition-colors",
+                              req.check(password)
+                                ? "text-foreground"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {req.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </Card>
-      </motion.div>
+            )}
+
+        {currentStep === 3 && (
+          <div className="text-center py-8">
+            <div className="text-6xl mb-4">✉️</div>
+            <p className="text-muted-foreground">Check your email to verify your account</p>
+          </div>
+        )}
+      </div>
+
+      {/* Spacer */}
+      <div className="flex-1" />
+
+      {/* Buttons at Bottom */}
+      <div className="pb-8 md:pb-10 space-y-3">
+        {currentStep === 3 ? (
+          <>
+            <Button
+              onClick={handleLogin}
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+              data-testid="button-login"
+            >
+              Go to Login
+            </Button>
+            <Button
+              onClick={handleResend}
+              variant="ghost"
+              className="w-full h-14 text-base rounded-xl"
+              disabled={!canResend}
+              data-testid="button-resend"
+            >
+              {canResend ? "Resend email" : `Resend in ${resendCounter}s`}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              onClick={handleNext}
+              disabled={
+                (currentStep === 0 && !name.trim()) ||
+                (currentStep === 1 && !email.trim()) ||
+                (currentStep === 2 && !isPasswordValid()) ||
+                isSubmitting
+              }
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+              data-testid="button-next"
+            >
+              {isSubmitting ? "Creating account..." : "Continue"}
+            </Button>
+            {currentStep > 0 && (
+              <Button
+                onClick={handlePrevious}
+                variant="ghost"
+                className="w-full h-14 text-base rounded-xl"
+                disabled={isSubmitting}
+                data-testid="button-back"
+              >
+                Back
+              </Button>
+            )}
+            {currentStep === 0 && (
+              <Button
+                onClick={() => setLocation("/login")}
+                variant="ghost"
+                className="w-full h-14 text-base rounded-xl"
+                data-testid="button-login-link"
+              >
+                I already have an account
+              </Button>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

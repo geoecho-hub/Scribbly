@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -37,84 +36,87 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex flex-col">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
+        transition={{ duration: 0.3 }}
+        className="flex flex-col h-full min-h-screen px-6"
       >
-        <Card className="p-8 md:p-12 bg-card/40 backdrop-blur-xl border-white/10">
-          <div className="space-y-6">
-            <div className="space-y-2 text-center">
-              <h1 className="text-3xl font-bold">Welcome Back</h1>
-              <p className="text-muted-foreground">Sign in to continue to Scribbly</p>
-            </div>
+        {/* Header at Top */}
+        <div className="pt-16 md:pt-20 pb-8">
+          <h1 className="text-4xl md:text-5xl font-bold text-left mb-3">Welcome Back</h1>
+          <p className="text-lg text-muted-foreground text-left">Sign in to continue to Scribbly</p>
+        </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="h-12"
-                  data-testid="input-email"
-                />
-              </div>
+        {/* Form */}
+        <div className="space-y-5 flex-1">
+          <div className="space-y-2">
+            <Label htmlFor="email" className="text-base">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="h-14 text-base rounded-xl"
+              data-testid="input-email"
+            />
+          </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="h-12 pr-10"
-                    data-testid="input-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    data-testid="button-toggle-password"
-                  >
-                    {showPassword ? (
-                      <EyeOffIcon className="h-5 w-5" />
-                    ) : (
-                      <EyeIcon className="h-5 w-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-12 bg-primary hover:bg-primary/90"
-                data-testid="button-submit"
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-base">Password</Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="h-14 text-base rounded-xl pr-12"
+                data-testid="input-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                data-testid="button-toggle-password"
               >
-                {isSubmitting ? "Signing in..." : "Sign In"}
-              </Button>
-            </form>
-
-            <div className="text-center">
-              <Button
-                variant="link"
-                onClick={() => setLocation("/signup")}
-                data-testid="button-signup"
-              >
-                Don't have an account? Sign up
-              </Button>
+                {showPassword ? (
+                  <EyeOffIcon className="h-5 w-5" />
+                ) : (
+                  <EyeIcon className="h-5 w-5" />
+                )}
+              </button>
             </div>
           </div>
-        </Card>
+        </div>
+
+        {/* Spacer */}
+        <div className="flex-1" />
+
+        {/* Buttons at Bottom */}
+        <form onSubmit={handleSubmit} className="pb-8 md:pb-10 space-y-3">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+            data-testid="button-submit"
+          >
+            {isSubmitting ? "Signing in..." : "Sign In"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setLocation("/signup")}
+            className="w-full h-14 text-base rounded-xl"
+            data-testid="button-signup"
+          >
+            Don't have an account? Sign up
+          </Button>
+        </form>
       </motion.div>
     </div>
   );
