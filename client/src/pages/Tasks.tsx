@@ -92,12 +92,9 @@ export function Tasks() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold text-[#111111] mb-2">Tasks</h1>
-          <p className="text-[#4b4b4b]">Manage all your tasks in one place</p>
-        </div>
-        <QuickAddTask />
+      <div>
+        <h1 className="text-3xl font-semibold text-[#111111] dark:text-foreground mb-2">Tasks</h1>
+        <p className="text-[#4b4b4b] dark:text-muted-foreground">Manage all your tasks in one place</p>
       </div>
 
       {favoriteTasks.length > 0 && (
@@ -167,7 +164,7 @@ export function Tasks() {
       )}
 
       {allTasks.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-12 text-muted-foreground">
           No tasks yet. Create a scribble and add tasks to it!
         </div>
       )}
@@ -197,6 +194,8 @@ export function Tasks() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <QuickAddTask />
     </div>
   );
 }
@@ -215,11 +214,11 @@ function TaskItem({
   onDelete: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 p-3 bg-[#f8f8f8] rounded-lg">
+    <div className="flex items-center gap-3 p-3 bg-[#f8f8f8] dark:bg-card rounded-lg">
       <Checkbox checked={task.completed} onCheckedChange={(checked) => onComplete(task.id, checked as boolean)} />
       <div className="flex-1">
-        <p className={`${task.completed ? "line-through text-gray-500" : "text-gray-900"}`}>{task.title}</p>
-        <p className="text-sm text-gray-500">{task.scribbleTitle}</p>
+        <p className={`${task.completed ? "line-through text-muted-foreground" : ""}`}>{task.title}</p>
+        <p className="text-sm text-muted-foreground">{task.scribbleTitle}</p>
       </div>
       {task.dueDate && (
         <Badge variant="outline" className="flex items-center gap-1">
