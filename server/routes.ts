@@ -10,9 +10,11 @@ import {
   updateSuggestedTaskSchema,
   insertChatSessionSchema,
   insertChatMessageSchema,
+  insertUserSchema,
+  loginUserSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import bcrypt from "bcryptjs";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -20,22 +22,101 @@ const openai = new OpenAI({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup Replit Auth middleware
-  await setupAuth(app);
-
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.post("/api/auth/signup", async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
+      const { username, email, password } = insertUserSchema.parse(req.body);
+      
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "Email already registered" });
       }
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
+      
+      const existingUsername = await storage.getUserByUsername(username);
+      if (existingUsername) {
+        return res.status(400).json({ message: "Username already taken" });
+      }
+      
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await storage.createUser({
+        username,
+        email,
+        password: hashedPassword,
+      });
+      
+      if (req.session) {
+        req.session.userId = user.id;
+        req.session.username = user.username;
+      }
+      
+      res.status(201).json({ 
+        id: user.id, 
+        username: user.username,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      });
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      res.status(400).json({ message: error.message || "Invalid signup data" });
     }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = loginUserSchema.parse(req.body);
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+      
+      const validPassword = await bcrypt.compare(password, user.password);
+      if (!validPassword) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+      
+      if (req.session) {
+        req.session.userId = user.id;
+        req.session.username = user.username;
+      }
+      
+      res.json({ 
+        id: user.id, 
+        username: user.username,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      });
+    } catch (error: any) {
+      console.error("Login error:", error);
+      res.status(400).json({ message: error.message || "Invalid login data" });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    if (req.session) {
+      req.session.destroy((err) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to logout" });
+        }
+        res.status(204).send();
+      });
+    } else {
+      res.status(204).send();
+    }
+  });
+
+  app.get("/api/auth/session", async (req, res) => {
+    if (req.session?.userId) {
+      const user = await storage.getUser(req.session.userId);
+      if (user) {
+        return res.json({ 
+          id: user.id, 
+          username: user.username,
+          email: user.email,
+          emailVerified: user.emailVerified,
+        });
+      }
+    }
+    res.status(401).json({ message: "Not authenticated" });
   });
 
   app.get("/api/scribbles", async (req, res) => {
