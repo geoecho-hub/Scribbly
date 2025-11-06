@@ -103,7 +103,7 @@ export function Onboarding() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 overflow-hidden">
         <div
-          className="p-8 md:p-12 h-full flex flex-col"
+          className="pt-6 md:pt-8 px-8 md:px-12 pb-4 md:pb-6 h-full flex flex-col"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -122,7 +122,7 @@ export function Onboarding() {
               }}
               className="flex flex-col h-full"
             >
-              <div className="w-full aspect-[4/3] rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
+              <div className="flex-[0_0_40%] min-h-[220px] md:min-h-[260px] w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
                 <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
                     <p className="text-sm">{currentData.image}</p>
@@ -131,17 +131,17 @@ export function Onboarding() {
                 </div>
               </div>
 
-              <div className="space-y-3 text-left mt-6">
-                <h1 className="text-2xl md:text-3xl font-bold">{currentData.title}</h1>
-                <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+              <div className="space-y-4 md:space-y-5 text-left mt-10 md:mt-12">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{currentData.title}</h1>
+                <p className="text-base md:text-lg leading-7 md:leading-8 text-muted-foreground/90">
                   {currentData.description}
                 </p>
               </div>
 
               <div className="flex-1" />
 
-              <div className="space-y-6">
-                <div className="flex justify-center gap-2">
+              <div className="mt-auto flex flex-col gap-6 md:gap-8">
+                <div className="flex justify-center gap-3">
                   {onboardingScreens.map((_, index) => (
                     <div
                       key={index}
@@ -154,7 +154,7 @@ export function Onboarding() {
                   ))}
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-4 md:space-y-5 pt-2 md:pt-3">
                   <Button
                     onClick={isLastScreen ? handleGetStarted : handleNext}
                     className="w-full h-12 bg-primary hover:bg-primary/90 text-base font-medium"

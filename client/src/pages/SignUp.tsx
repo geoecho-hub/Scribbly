@@ -171,7 +171,7 @@ export function SignUp() {
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        <Card className="p-8 md:p-12 h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 flex flex-col">
+        <Card className="pt-6 md:pt-8 px-8 md:px-12 pb-4 md:pb-6 h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 flex flex-col">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={currentStep}
@@ -187,7 +187,7 @@ export function SignUp() {
               }}
               className="flex flex-col h-full"
             >
-              <div className="w-full aspect-[4/3] rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
+              <div className="flex-[0_0_35%] min-h-[200px] md:min-h-[240px] w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
                 <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
                     <p className="text-sm">{currentStepData.illustration}</p>
@@ -196,9 +196,9 @@ export function SignUp() {
                 </div>
               </div>
 
-              <div className="space-y-2 text-left mt-6">
-                <h1 className="text-2xl md:text-3xl font-bold">{currentStepData.title}</h1>
-                <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
+              <div className="space-y-4 md:space-y-5 text-left mt-8 md:mt-10">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{currentStepData.title}</h1>
+                <p className="text-base md:text-lg leading-7 md:leading-8 text-muted-foreground/90">
                   {currentStepData.subtitle}
                 </p>
               </div>
