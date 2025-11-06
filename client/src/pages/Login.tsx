@@ -93,7 +93,7 @@ export function Login() {
             {/* Back button */}
             <button
               onClick={() => setLoginStep(0)}
-              className="mb-4 text-muted-foreground hover:text-foreground flex items-center gap-2"
+              className="mb-10 text-muted-foreground hover:text-foreground flex items-center gap-2"
               data-testid="button-back"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -170,7 +170,7 @@ export function Login() {
             {/* Back button */}
             <button
               onClick={() => setLoginStep(1)}
-              className="mb-4 text-muted-foreground hover:text-foreground flex items-center gap-2"
+              className="mb-10 text-muted-foreground hover:text-foreground flex items-center gap-2"
               data-testid="button-back"
             >
               <ArrowLeft className="h-5 w-5" />
