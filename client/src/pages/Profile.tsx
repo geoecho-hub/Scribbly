@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { 
   UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon, FileTextIcon, MicIcon,
-  LogOut, Shield, HelpCircle, Info, ChevronRightIcon
+  LogOut, Shield, HelpCircle, Info, ChevronRightIcon, CameraIcon
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +33,8 @@ export function Profile() {
   const [, setLocation] = useLocation();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [username, setUsername] = useState(user?.username || localStorage.getItem("username") || "User");
+  const [profilePicture, setProfilePicture] = useState<string | null>(localStorage.getItem("profilePicture"));
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [notifications, setNotifications] = useState(
     localStorage.getItem("notifications") !== "false"
   );
@@ -51,6 +53,41 @@ export function Profile() {
     toast({
       title: "Profile saved",
       description: "Your profile has been updated successfully",
+    });
+  };
+
+  const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Profile picture must be less than 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        setProfilePicture(result);
+        localStorage.setItem("profilePicture", result);
+        toast({
+          title: "Profile picture updated",
+          description: "Your profile picture has been changed successfully",
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveProfilePicture = () => {
+    setProfilePicture(null);
+    localStorage.removeItem("profilePicture");
+    toast({
+      title: "Profile picture removed",
+      description: "Your profile picture has been removed",
     });
   };
 
@@ -134,11 +171,34 @@ export function Profile() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center gap-6">
-              <Avatar className="h-20 w-20">
-                <AvatarFallback className="bg-[#4285f4] text-white text-2xl">
-                  <UserCircle2Icon className="h-12 w-12" />
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="h-20 w-20">
+                  {profilePicture ? (
+                    <AvatarImage src={profilePicture} alt="Profile" />
+                  ) : (
+                    <AvatarFallback className="bg-[#4285f4] text-white text-2xl">
+                      <UserCircle2Icon className="h-12 w-12" />
+                    </AvatarFallback>
+                  )}
+                </Avatar>
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full shadow-lg"
+                  onClick={() => fileInputRef.current?.click()}
+                  data-testid="button-change-picture"
+                >
+                  <CameraIcon className="h-4 w-4" />
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleProfilePictureChange}
+                  data-testid="input-profile-picture"
+                />
+              </div>
               <div className="flex-1 space-y-2">
                 <Label htmlFor="username">Display Name</Label>
                 <div className="flex gap-2">
@@ -154,6 +214,17 @@ export function Profile() {
                     Save
                   </Button>
                 </div>
+                {profilePicture && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemoveProfilePicture}
+                    className="text-destructive hover:text-destructive"
+                    data-testid="button-remove-picture"
+                  >
+                    Remove Picture
+                  </Button>
+                )}
               </div>
             </div>
           </CardContent>

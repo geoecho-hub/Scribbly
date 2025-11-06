@@ -35,7 +35,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <img src="/figmaAssets/vector.svg" alt="Logo" className="h-6 w-6" />
+              <img src="/attached_assets/Logo_1762460700234.png" alt="Scribbly Logo" className="h-10 w-auto dark:invert" />
             </div>
             <nav className="hidden md:flex gap-1">
               {navigation.map((item) => {
@@ -43,6 +43,7 @@ function Layout({ children }: { children: React.ReactNode }) {
                 const Icon = isActive ? item.iconFilled : item.iconOutline;
                 const isProfile = item.path === "/profile";
                 const username = localStorage.getItem("username") || "User";
+                const profilePicture = localStorage.getItem("profilePicture");
                 const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
                 
                 return (
@@ -57,12 +58,16 @@ function Layout({ children }: { children: React.ReactNode }) {
                     >
                       {isProfile ? (
                         <Avatar className="h-5 w-5">
-                          <AvatarFallback className={cn(
-                            "text-xs font-medium",
-                            isActive ? "bg-white text-[#4285f4]" : "bg-[#4285f4] text-white"
-                          )}>
-                            {initials}
-                          </AvatarFallback>
+                          {profilePicture ? (
+                            <img src={profilePicture} alt="Profile" className="h-full w-full object-cover" />
+                          ) : (
+                            <AvatarFallback className={cn(
+                              "text-xs font-medium",
+                              isActive ? "bg-white text-[#4285f4]" : "bg-[#4285f4] text-white"
+                            )}>
+                              {initials}
+                            </AvatarFallback>
+                          )}
                         </Avatar>
                       ) : (
                         <Icon className="h-5 w-5" />
@@ -87,6 +92,7 @@ function Layout({ children }: { children: React.ReactNode }) {
             const Icon = isActive ? item.iconFilled : item.iconOutline;
             const isProfile = item.path === "/profile";
             const username = localStorage.getItem("username") || "User";
+            const profilePicture = localStorage.getItem("profilePicture");
             const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
             
             return (
@@ -99,12 +105,16 @@ function Layout({ children }: { children: React.ReactNode }) {
                 >
                   {isProfile ? (
                     <Avatar className="h-6 w-6">
-                      <AvatarFallback className={cn(
-                        "text-xs font-medium transition-all duration-300",
-                        isActive ? "bg-[#4285f4] text-white scale-110" : "bg-muted text-muted-foreground"
-                      )}>
-                        {initials}
-                      </AvatarFallback>
+                      {profilePicture ? (
+                        <img src={profilePicture} alt="Profile" className="h-full w-full object-cover" />
+                      ) : (
+                        <AvatarFallback className={cn(
+                          "text-xs font-medium transition-all duration-300",
+                          isActive ? "bg-[#4285f4] text-white scale-110" : "bg-muted text-muted-foreground"
+                        )}>
+                          {initials}
+                        </AvatarFallback>
+                      )}
                     </Avatar>
                   ) : (
                     <Icon 

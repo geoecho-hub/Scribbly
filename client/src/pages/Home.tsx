@@ -174,23 +174,26 @@ export const Home = (): JSX.Element => {
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
-        <p className="text-muted-foreground">All your tasks and scribbles await</p>
+        <p className="text-muted-foreground mb-3">All your tasks and scribbles await</p>
+        <div className="h-px bg-border/30" />
       </div>
 
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
-        <CollapsibleTrigger asChild>
-          <Button 
-            variant="ghost" 
-            className="w-full justify-between p-4 h-auto"
-            data-testid="button-toggle-scribbles"
-          >
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-semibold">Scribbles</h2>
-              <span className="text-sm text-muted-foreground">({scribbles.length})</span>
-            </div>
-            <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", scribblesOpen && "rotate-180")} />
-          </Button>
-        </CollapsibleTrigger>
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <PenLineIcon className="h-5 w-5 text-foreground" strokeWidth={1.5} />
+            <h2 className="text-xl font-semibold">Scribbles</h2>
+            <span className="text-sm text-muted-foreground">({scribbles.length})</span>
+          </div>
+          <CollapsibleTrigger asChild>
+            <button 
+              className="p-2 hover:bg-secondary rounded-lg transition-colors"
+              data-testid="button-toggle-scribbles"
+            >
+              <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", scribblesOpen && "rotate-180")} />
+            </button>
+          </CollapsibleTrigger>
+        </div>
         <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
           {scribblesLoading ? (
             <div className="text-center py-8 text-muted-foreground">Loading scribbles...</div>
@@ -220,20 +223,24 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
+      <div className="h-px bg-border/30" />
+
       <Collapsible open={tasksOpen} onOpenChange={setTasksOpen}>
-        <CollapsibleTrigger asChild>
-          <Button 
-            variant="ghost" 
-            className="w-full justify-between p-4 h-auto"
-            data-testid="button-toggle-tasks"
-          >
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-semibold">Tasks</h2>
-              <span className="text-sm text-muted-foreground">({activeTasks.length})</span>
-            </div>
-            <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", tasksOpen && "rotate-180")} />
-          </Button>
-        </CollapsibleTrigger>
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <CheckSquareIcon className="h-5 w-5 text-foreground" strokeWidth={1.5} />
+            <h2 className="text-xl font-semibold">Tasks</h2>
+            <span className="text-sm text-muted-foreground">({activeTasks.length})</span>
+          </div>
+          <CollapsibleTrigger asChild>
+            <button 
+              className="p-2 hover:bg-secondary rounded-lg transition-colors"
+              data-testid="button-toggle-tasks"
+            >
+              <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", tasksOpen && "rotate-180")} />
+            </button>
+          </CollapsibleTrigger>
+        </div>
         <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
           {tasksLoading ? (
             <div className="text-center py-8 text-muted-foreground">Loading tasks...</div>
@@ -300,7 +307,7 @@ export const Home = (): JSX.Element => {
                     setShowNewScribbleDialog(true);
                     setFabExpanded(false);
                   }}
-                  className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+                  className="h-12 px-4 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
                   data-testid="button-new-scribble"
                 >
                   <PenLineIcon className="mr-2 h-4 w-4" />
@@ -318,7 +325,7 @@ export const Home = (): JSX.Element => {
                     setShowNewTaskDialog(true);
                     setFabExpanded(false);
                   }}
-                  className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+                  className="h-12 px-4 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
                   data-testid="button-new-task"
                 >
                   <CheckSquareIcon className="mr-2 h-4 w-4" />
@@ -330,7 +337,7 @@ export const Home = (): JSX.Element => {
         </AnimatePresence>
         <Button
           onClick={() => setFabExpanded(!fabExpanded)}
-          className="h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg transition-transform"
+          className="h-14 w-14 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg transition-transform"
           size="icon"
           data-testid="button-fab-toggle"
           style={{ transform: fabExpanded ? 'rotate(45deg)' : 'rotate(0deg)' }}
