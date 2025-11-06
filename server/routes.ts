@@ -46,6 +46,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.session) {
         req.session.userId = user.id;
         req.session.username = user.username;
+        
+        // Save session before sending response
+        await new Promise<void>((resolve, reject) => {
+          req.session!.save((err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
       }
       
       res.status(201).json({ 
@@ -77,6 +85,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.session) {
         req.session.userId = user.id;
         req.session.username = user.username;
+        
+        // Save session before sending response
+        await new Promise<void>((resolve, reject) => {
+          req.session!.save((err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
       }
       
       res.json({ 
