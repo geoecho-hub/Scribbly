@@ -601,55 +601,48 @@ export function AIChat() {
               ) : (
                 <div className="space-y-3">
                   <AnimatePresence>
-                    {chatSessions.map((session, index) => {
-                      const { data: sessionDetails } = useQuery<ChatSessionWithMessages>({
-                        queryKey: ["/api/chat-sessions", session.id],
-                        enabled: false,
-                      });
-                      
-                      return (
-                        <motion.div
-                          key={session.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: 0.9 }}
-                          transition={{ duration: 0.2, delay: index * 0.05 }}
+                    {chatSessions.map((session, index) => (
+                      <motion.div
+                        key={session.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        transition={{ duration: 0.2, delay: index * 0.05 }}
+                      >
+                        <Card
+                          className={`p-4 bg-card/40 backdrop-blur-xl border-white/10 hover:bg-card/50 transition-all cursor-pointer ${
+                            currentSessionId === session.id ? 'border-primary' : ''
+                          }`}
+                          onClick={() => loadChatSession(session.id)}
+                          data-testid={`chat-session-${session.id}`}
                         >
-                          <Card
-                            className={`p-4 bg-card/40 backdrop-blur-xl border-white/10 hover:bg-card/50 transition-all cursor-pointer ${
-                              currentSessionId === session.id ? 'border-primary' : ''
-                            }`}
-                            onClick={() => loadChatSession(session.id)}
-                            data-testid={`chat-session-${session.id}`}
-                          >
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="flex-1 min-w-0">
-                                <h3 className="font-medium text-sm line-clamp-1">{session.title}</h3>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  {new Date(session.updatedAt).toLocaleDateString()} at{" "}
-                                  {new Date(session.updatedAt).toLocaleTimeString([], {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })}
-                                </p>
-                              </div>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 rounded-full"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setDeleteSessionId(session.id);
-                                }}
-                                data-testid={`button-delete-session-${session.id}`}
-                              >
-                                <TrashIcon className="h-4 w-4 text-destructive" />
-                              </Button>
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-medium text-sm line-clamp-1">{session.title}</h3>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {new Date(session.updatedAt).toLocaleDateString()} at{" "}
+                                {new Date(session.updatedAt).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </p>
                             </div>
-                          </Card>
-                        </motion.div>
-                      );
-                    })}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-full"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteSessionId(session.id);
+                              }}
+                              data-testid={`button-delete-session-${session.id}`}
+                            >
+                              <TrashIcon className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </Card>
+                      </motion.div>
+                    ))}
                   </AnimatePresence>
                 </div>
               )}

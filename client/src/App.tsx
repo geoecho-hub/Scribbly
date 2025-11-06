@@ -12,7 +12,9 @@ import { Tasks } from "@/pages/Tasks";
 import { Calendar } from "@/pages/Calendar";
 import { Profile } from "@/pages/Profile";
 import { AIChat } from "@/pages/AIChat";
-import { Onboarding } from "@/components/Onboarding";
+import { Onboarding } from "@/pages/Onboarding";
+import { Login } from "@/pages/Login";
+import { SignUp } from "@/pages/SignUp";
 import { HiOutlineHome, HiHome, HiOutlineCalendar, HiCalendar, HiOutlineChatBubbleLeftRight, HiChatBubbleLeftRight, HiOutlineUser, HiUser } from "react-icons/hi2";
 import { cn } from "@/lib/utils";
 
@@ -122,35 +124,42 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function Router() {
+  const [location] = useLocation();
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
     const hasCompletedOnboarding = localStorage.getItem("onboarding_completed");
-    if (!hasCompletedOnboarding) {
+    if (!hasCompletedOnboarding && location === "/") {
       setShowOnboarding(true);
     }
-  }, []);
+  }, [location]);
 
-  const handleOnboardingComplete = () => {
-    localStorage.setItem("onboarding_completed", "true");
-    setShowOnboarding(false);
-  };
+  const publicRoutes = ["/onboarding", "/login", "/signup"];
+  const isPublicRoute = publicRoutes.includes(location);
 
   return (
-    <>
-      {showOnboarding && <Onboarding onComplete={handleOnboardingComplete} />}
-      <Layout>
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/scribbles" component={Scribbles} />
-          <Route path="/tasks" component={Tasks} />
-          <Route path="/calendar" component={Calendar} />
-          <Route path="/profile" component={Profile} />
-          <Route path="/ai-chat" component={AIChat} />
-          <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
-        </Switch>
-      </Layout>
-    </>
+    <Switch>
+      <Route path="/onboarding" component={Onboarding} />
+      <Route path="/login" component={Login} />
+      <Route path="/signup" component={SignUp} />
+      <Route>
+        {showOnboarding && location === "/" ? (
+          <Onboarding />
+        ) : (
+          <Layout>
+            <Switch>
+              <Route path="/" component={Home} />
+              <Route path="/scribbles" component={Scribbles} />
+              <Route path="/tasks" component={Tasks} />
+              <Route path="/calendar" component={Calendar} />
+              <Route path="/profile" component={Profile} />
+              <Route path="/ai-chat" component={AIChat} />
+              <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
+            </Switch>
+          </Layout>
+        )}
+      </Route>
+    </Switch>
   );
 }
 
