@@ -107,7 +107,6 @@ function Layout({ children }: { children: React.ReactNode }) {
                   ) : (
                     <Icon className={cn("h-6 w-6", isActive && "stroke-[2.5]")} />
                   )}
-                  <span className="text-xs font-medium">{item.name}</span>
                 </span>
               </Link>
             );
