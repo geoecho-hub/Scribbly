@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Switch, Route, Link, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -29,6 +29,16 @@ const navigation = [
 
 function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [profilePicture, setProfilePicture] = useState<string | null>(localStorage.getItem("profilePicture"));
+  
+  useEffect(() => {
+    const handleProfilePictureChange = () => {
+      setProfilePicture(localStorage.getItem("profilePicture"));
+    };
+    
+    window.addEventListener("profilePictureChanged", handleProfilePictureChange);
+    return () => window.removeEventListener("profilePictureChanged", handleProfilePictureChange);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -44,7 +54,6 @@ function Layout({ children }: { children: React.ReactNode }) {
                 const Icon = isActive ? item.iconFilled : item.iconOutline;
                 const isProfile = item.path === "/profile";
                 const username = localStorage.getItem("username") || "User";
-                const profilePicture = localStorage.getItem("profilePicture");
                 const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
                 
                 return (
@@ -93,7 +102,6 @@ function Layout({ children }: { children: React.ReactNode }) {
             const Icon = isActive ? item.iconFilled : item.iconOutline;
             const isProfile = item.path === "/profile";
             const username = localStorage.getItem("username") || "User";
-            const profilePicture = localStorage.getItem("profilePicture");
             const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
             
             return (

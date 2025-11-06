@@ -73,6 +73,7 @@ export function Profile() {
         const result = reader.result as string;
         setProfilePicture(result);
         localStorage.setItem("profilePicture", result);
+        window.dispatchEvent(new Event("profilePictureChanged"));
         toast({
           title: "Profile picture updated",
           description: "Your profile picture has been changed successfully",
@@ -85,6 +86,7 @@ export function Profile() {
   const handleRemoveProfilePicture = () => {
     setProfilePicture(null);
     localStorage.removeItem("profilePicture");
+    window.dispatchEvent(new Event("profilePictureChanged"));
     toast({
       title: "Profile picture removed",
       description: "Your profile picture has been removed",
