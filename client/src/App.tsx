@@ -13,14 +13,14 @@ import { Calendar } from "@/pages/Calendar";
 import { Profile } from "@/pages/Profile";
 import { AIChat } from "@/pages/AIChat";
 import { Onboarding } from "@/components/Onboarding";
-import { HomeIcon, CalendarIcon, MessageSquareIcon, UserCircle2Icon } from "lucide-react";
+import { HiOutlineHome, HiHome, HiOutlineCalendar, HiCalendar, HiOutlineChatBubbleLeftRight, HiChatBubbleLeftRight, HiOutlineUser, HiUser } from "react-icons/hi2";
 import { cn } from "@/lib/utils";
 
 const navigation = [
-  { name: "Home", path: "/", icon: HomeIcon },
-  { name: "Calendar", path: "/calendar", icon: CalendarIcon },
-  { name: "Scribbly AI", path: "/ai-chat", icon: MessageSquareIcon },
-  { name: "Profile", path: "/profile", icon: UserCircle2Icon },
+  { name: "Home", path: "/", iconOutline: HiOutlineHome, iconFilled: HiHome },
+  { name: "Calendar", path: "/calendar", iconOutline: HiOutlineCalendar, iconFilled: HiCalendar },
+  { name: "Scribbly AI", path: "/ai-chat", iconOutline: HiOutlineChatBubbleLeftRight, iconFilled: HiChatBubbleLeftRight },
+  { name: "Profile", path: "/profile", iconOutline: HiOutlineUser, iconFilled: HiUser },
 ];
 
 function Layout({ children }: { children: React.ReactNode }) {
@@ -36,8 +36,8 @@ function Layout({ children }: { children: React.ReactNode }) {
             </div>
             <nav className="hidden md:flex gap-1">
               {navigation.map((item) => {
-                const Icon = item.icon;
                 const isActive = location === item.path;
+                const Icon = isActive ? item.iconFilled : item.iconOutline;
                 const isProfile = item.path === "/profile";
                 const username = localStorage.getItem("username") || "User";
                 const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
@@ -80,8 +80,8 @@ function Layout({ children }: { children: React.ReactNode }) {
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-10">
         <div className="flex justify-around items-center h-16">
           {navigation.map((item) => {
-            const Icon = item.icon;
             const isActive = location === item.path;
+            const Icon = isActive ? item.iconFilled : item.iconOutline;
             const isProfile = item.path === "/profile";
             const username = localStorage.getItem("username") || "User";
             const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
@@ -90,15 +90,15 @@ function Layout({ children }: { children: React.ReactNode }) {
               <Link key={item.path} href={item.path}>
                 <span
                   className={cn(
-                    "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer",
+                    "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all duration-300 cursor-pointer",
                     isActive ? "text-[#4285f4]" : "text-muted-foreground"
                   )}
                 >
                   {isProfile ? (
                     <Avatar className="h-6 w-6">
                       <AvatarFallback className={cn(
-                        "text-xs font-medium",
-                        isActive ? "bg-[#4285f4] text-white" : "bg-muted text-muted-foreground"
+                        "text-xs font-medium transition-all duration-300",
+                        isActive ? "bg-[#4285f4] text-white scale-110" : "bg-muted text-muted-foreground"
                       )}>
                         {initials}
                       </AvatarFallback>
@@ -108,9 +108,7 @@ function Layout({ children }: { children: React.ReactNode }) {
                       className={cn(
                         "h-6 w-6 transition-all duration-300",
                         isActive && "scale-110"
-                      )} 
-                      fill={isActive ? "currentColor" : "none"}
-                      strokeWidth={isActive ? 0 : 2}
+                      )}
                     />
                   )}
                 </span>
