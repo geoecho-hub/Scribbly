@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLocation } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { EyeIcon, EyeOffIcon, Mail, ChevronLeft } from "lucide-react";
+import { motion } from "framer-motion";
+import { EyeIcon, EyeOffIcon, Mail, ChevronLeft, Moon, Sun } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/components/ThemeProvider";
 import loginIllustration from "@assets/(Essential) - Workspace work home 1_1762458996790.png";
 import emailIllustration from "@assets/6_1762459327484.png";
 import passwordIllustration from "@assets/7_1762459327484.png";
@@ -16,6 +17,7 @@ export function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { login } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [loginStep, setLoginStep] = useState(0); // 0 = main, 1 = email, 2 = password
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -77,19 +79,30 @@ export function Login() {
   // Email input step
   if (loginStep === 1) {
     return (
-      <div className="min-h-screen bg-background flex flex-col px-6">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key="email-step"
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ 
-              duration: 0.4,
-              ease: "easeInOut",
-            }}
-            className="pt-12 md:pt-16"
-          >
+      <div className="min-h-screen bg-background flex flex-col px-6 relative">
+        {/* Theme Toggle */}
+        <button
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors"
+          data-testid="button-theme-toggle"
+        >
+          {theme === "dark" ? (
+            <Sun className="h-5 w-5 text-muted-foreground" />
+          ) : (
+            <Moon className="h-5 w-5 text-muted-foreground" />
+          )}
+        </button>
+
+        <motion.div
+          key="email-step"
+          initial={{ opacity: 0, x: 100 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ 
+            duration: 0.3,
+            ease: [0.22, 1, 0.36, 1], // Smoother easing
+          }}
+          className="pt-12 md:pt-16"
+        >
             {/* Back button */}
             <button
               onClick={() => setLoginStep(0)}
@@ -125,13 +138,13 @@ export function Login() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleEmailContinue()}
                 className="h-14 text-base rounded-xl"
                 data-testid="input-email"
                 autoFocus
               />
             </div>
           </motion.div>
-        </AnimatePresence>
 
         {/* Spacer */}
         <div className="flex-1" />
@@ -153,19 +166,30 @@ export function Login() {
   // Password input step
   if (loginStep === 2) {
     return (
-      <div className="min-h-screen bg-background flex flex-col px-6">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key="password-step"
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ 
-              duration: 0.4,
-              ease: "easeInOut",
-            }}
-            className="pt-12 md:pt-16"
-          >
+      <div className="min-h-screen bg-background flex flex-col px-6 relative">
+        {/* Theme Toggle */}
+        <button
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors"
+          data-testid="button-theme-toggle"
+        >
+          {theme === "dark" ? (
+            <Sun className="h-5 w-5 text-muted-foreground" />
+          ) : (
+            <Moon className="h-5 w-5 text-muted-foreground" />
+          )}
+        </button>
+
+        <motion.div
+          key="password-step"
+          initial={{ opacity: 0, x: 100 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ 
+            duration: 0.3,
+            ease: [0.22, 1, 0.36, 1], // Smoother easing
+          }}
+          className="pt-12 md:pt-16"
+        >
             {/* Back button */}
             <button
               onClick={() => setLoginStep(1)}
@@ -202,6 +226,7 @@ export function Login() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handlePasswordSubmit(e)}
                   className="h-14 text-base rounded-xl pr-12"
                   data-testid="input-password"
                   autoFocus
@@ -221,7 +246,6 @@ export function Login() {
               </div>
             </div>
           </motion.div>
-        </AnimatePresence>
 
         {/* Spacer */}
         <div className="flex-1" />
@@ -243,7 +267,20 @@ export function Login() {
 
   // Main login screen (step 0)
   return (
-    <div className="min-h-screen bg-background flex flex-col px-6">
+    <div className="min-h-screen bg-background flex flex-col px-6 relative">
+      {/* Theme Toggle */}
+      <button
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors"
+        data-testid="button-theme-toggle"
+      >
+        {theme === "dark" ? (
+          <Sun className="h-5 w-5 text-muted-foreground" />
+        ) : (
+          <Moon className="h-5 w-5 text-muted-foreground" />
+        )}
+      </button>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

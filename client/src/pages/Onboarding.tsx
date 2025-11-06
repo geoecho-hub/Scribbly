@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
 import onboarding1 from "@assets/1_1762458557344.png";
 import onboarding2 from "@assets/2_1762458557344.png";
 import onboarding3 from "@assets/3_1762458557344.png";
@@ -38,6 +40,7 @@ export function Onboarding() {
   const [currentScreen, setCurrentScreen] = useState(0);
   const [direction, setDirection] = useState(0);
   const [, setLocation] = useLocation();
+  const { theme, setTheme } = useTheme();
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
 
@@ -105,11 +108,24 @@ export function Onboarding() {
 
   return (
     <div 
-      className="min-h-screen bg-background flex flex-col"
+      className="min-h-screen bg-background flex flex-col relative"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
+      {/* Theme Toggle */}
+      <button
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors z-10"
+        data-testid="button-theme-toggle"
+      >
+        {theme === "dark" ? (
+          <Sun className="h-5 w-5 text-muted-foreground" />
+        ) : (
+          <Moon className="h-5 w-5 text-muted-foreground" />
+        )}
+      </button>
+
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={currentScreen}
@@ -119,7 +135,7 @@ export function Onboarding() {
           animate="center"
           exit="exit"
           transition={{
-            x: { type: "tween", ease: "easeInOut", duration: 0.4 },
+            x: { type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.3 },
           }}
           className="px-6 pt-12 md:pt-16"
         >
@@ -144,22 +160,16 @@ export function Onboarding() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Indicator - stays visible at all times */}
-      <div className="px-6 mt-6 flex-shrink-0">
+      {/* Indicator - stays visible and fixed */}
+      <div className="px-6 mt-6 flex-shrink-0 min-h-[8px]">
         <div className="flex gap-2">
           {onboardingScreens.map((_, index) => (
-            <motion.div
+            <div
               key={index}
-              initial={false}
-              animate={{
-                width: index === currentScreen ? 32 : 8,
-              }}
-              transition={{
-                duration: 0.25,
-                ease: "easeInOut",
-              }}
-              className={`h-2 rounded-full transition-colors duration-250 ${
-                index === currentScreen ? "bg-primary" : "bg-muted-foreground/30"
+              className={`h-2 rounded-full transition-all duration-300 ease-out ${
+                index === currentScreen 
+                  ? "w-8 bg-primary" 
+                  : "w-2 bg-muted-foreground/30"
               }`}
             />
           ))}

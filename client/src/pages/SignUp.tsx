@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { EyeIcon, EyeOffIcon, CheckIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, CheckIcon, Moon, Sun, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/components/ThemeProvider";
 import nameIllustration from "@assets/name-illustration.png_1762458486073.png";
 import emailIllustration from "@assets/email-illustration.pn_1762458486072.png";
 import passwordIllustration from "@assets/password-illustration.png_1762458486073.png";
@@ -22,6 +23,7 @@ export function SignUp() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { signup } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(0);
   const [name, setName] = useState("");
@@ -46,6 +48,10 @@ export function SignUp() {
       subtitle: "Make it strong enough to keep out the nosy ones.",
     },
     {
+      title: "You're all set!",
+      subtitle: "Welcome aboard! Your account is ready to go.",
+    },
+    {
       title: "Mail is on its way!",
       subtitle: "Open your inbox, click the magic link, and boom — you're in.",
     },
@@ -54,7 +60,7 @@ export function SignUp() {
   const currentStepData = steps[currentStep];
 
   useEffect(() => {
-    if (currentStep === 3 && !canResend) {
+    if (currentStep === 4 && !canResend) {
       const timer = setInterval(() => {
         setResendCounter((prev) => {
           if (prev <= 1) {
@@ -79,7 +85,7 @@ export function SignUp() {
       try {
         await signup(name, email, password);
         setDirection(1);
-        setCurrentStep(3);
+        setCurrentStep(3); // Go to confirmation screen
       } catch (error: any) {
         toast({
           title: "Error",
@@ -92,12 +98,19 @@ export function SignUp() {
       return;
     }
 
+    if (currentStep === 3) {
+      // Move from confirmation to email verification
+      setDirection(1);
+      setCurrentStep(4);
+      return;
+    }
+
     setDirection(1);
     setCurrentStep(currentStep + 1);
   };
 
   const handlePrevious = () => {
-    if (currentStep > 0 && currentStep < 3) {
+    if (currentStep > 0 && currentStep < 4) {
       setDirection(-1);
       setCurrentStep(currentStep - 1);
     }
@@ -129,7 +142,7 @@ export function SignUp() {
   const variants = {
     enter: (direction: number) => ({
       x: direction > 0 ? "100%" : "-100%",
-      opacity: 1,
+      opacity: 0,
     }),
     center: {
       zIndex: 1,
@@ -139,14 +152,29 @@ export function SignUp() {
     exit: (direction: number) => ({
       zIndex: 0,
       x: direction < 0 ? "100%" : "-100%",
-      opacity: 1,
+      opacity: 0,
     }),
   };
 
   const strength = getPasswordStrength();
 
+  const showIndicator = currentStep === 1 || currentStep === 2;
+
   return (
-    <div className="min-h-screen bg-background flex flex-col px-6">
+    <div className="min-h-screen bg-background flex flex-col px-6 relative">
+      {/* Theme Toggle */}
+      <button
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        className="absolute top-6 right-6 p-2 rounded-lg hover:bg-muted transition-colors z-10"
+        data-testid="button-theme-toggle"
+      >
+        {theme === "dark" ? (
+          <Sun className="h-5 w-5 text-muted-foreground" />
+        ) : (
+          <Moon className="h-5 w-5 text-muted-foreground" />
+        )}
+      </button>
+
       <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={currentStep}
@@ -156,7 +184,8 @@ export function SignUp() {
           animate="center"
           exit="exit"
           transition={{
-            x: { type: "tween", ease: "easeInOut", duration: 0.4 },
+            x: { type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.3 },
+            opacity: { duration: 0.2 },
           }}
           className="pt-16 md:pt-20"
         >
@@ -172,27 +201,24 @@ export function SignUp() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Indicator - stays visible at all times */}
-      <div className="mt-6 flex-shrink-0">
-        <div className="flex gap-2">
-          {steps.map((_, index) => (
-            <motion.div
-              key={index}
-              initial={false}
-              animate={{
-                width: index === currentStep ? 32 : 8,
-              }}
-              transition={{
-                duration: 0.25,
-                ease: "easeInOut",
-              }}
-              className={`h-2 rounded-full transition-colors duration-250 ${
-                index === currentStep ? "bg-primary" : "bg-muted-foreground/30"
-              }`}
-            />
-          ))}
+      {/* Indicator - only show for email and password steps */}
+      {showIndicator && (
+        <div className="mt-6 flex-shrink-0 min-h-[8px]">
+          <div className="flex gap-2">
+            {[1, 2].map((index) => (
+              <div
+                key={index}
+                className={`h-2 rounded-full transition-all duration-300 ease-out ${
+                  index === currentStep 
+                    ? "w-8 bg-primary" 
+                    : "w-2 bg-muted-foreground/30"
+                }`}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+      {!showIndicator && <div className="mt-6 min-h-[8px]" />}
 
       {/* Input Section */}
       <div className="space-y-5 flex-1 mt-8">
@@ -317,6 +343,14 @@ export function SignUp() {
         )}
 
         {currentStep === 3 && (
+          <div className="flex flex-col items-center justify-center py-12">
+            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+              <PartyPopper className="h-12 w-12 text-primary" />
+            </div>
+          </div>
+        )}
+
+        {currentStep === 4 && (
           <div className="flex flex-col items-center justify-center py-8">
             <img 
               src={mailIllustration} 
@@ -333,6 +367,16 @@ export function SignUp() {
       {/* Buttons at Bottom */}
       <div className="pb-8 md:pb-10 space-y-3">
         {currentStep === 3 ? (
+          <>
+            <Button
+              onClick={handleNext}
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-base font-medium rounded-xl"
+              data-testid="button-next"
+            >
+              Continue
+            </Button>
+          </>
+        ) : currentStep === 4 ? (
           <>
             <Button
               onClick={handleLogin}
@@ -366,7 +410,7 @@ export function SignUp() {
             >
               {isSubmitting ? "Creating account..." : "Continue"}
             </Button>
-            {currentStep > 0 && (
+            {currentStep > 0 && currentStep < 3 && (
               <Button
                 onClick={handlePrevious}
                 variant="ghost"
