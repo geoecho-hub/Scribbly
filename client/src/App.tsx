@@ -152,7 +152,8 @@ function Router() {
   const [location] = useLocation();
 
   useEffect(() => {
-    if (!loading && isAuthenticated && (location === "/login" || location === "/signup" || location === "/onboarding")) {
+    const hasOnboardingCompleted = localStorage.getItem("onboarding_completed");
+    if (!loading && isAuthenticated && (location === "/login" || location === "/signup" || (location === "/onboarding" && hasOnboardingCompleted))) {
       window.location.href = "/";
     }
   }, [isAuthenticated, loading, location]);

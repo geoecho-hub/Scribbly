@@ -48,7 +48,8 @@ export function Login() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      setLocation("/");
+      // Force hard redirect to ensure state is fully updated
+      window.location.href = "/";
     } catch (error: any) {
       toast({
         title: "Error",
