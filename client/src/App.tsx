@@ -32,7 +32,6 @@ function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
               <img src="/figmaAssets/vector.svg" alt="Logo" className="h-6 w-6" />
-              <h1 className="text-2xl font-bold text-foreground">Scribbly</h1>
             </div>
             <nav className="hidden md:flex gap-1">
               {navigation.map((item) => {
