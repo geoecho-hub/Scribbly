@@ -47,7 +47,12 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       if (task) {
         await updateMutation.mutateAsync({
           id: task.id,
-          data: { title, description, dueDate, favorite },
+          data: { 
+            title, 
+            description: description || null, 
+            dueDate: dueDate ? dueDate.toISOString() : null, 
+            favorite 
+          } as any,
         });
         toast({
           title: "Success",
@@ -56,11 +61,11 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       } else {
         await createMutation.mutateAsync({ 
           title, 
-          description, 
-          dueDate, 
+          description: description || null, 
+          dueDate: dueDate ? dueDate.toISOString() : null, 
           favorite,
           completed: false,
-        });
+        } as any);
         toast({
           title: "Success",
           description: "Task created successfully",
