@@ -139,15 +139,15 @@ export function ScribbleCard({ scribble }: ScribbleCardProps) {
 
   return (
     <>
-      <Card className="w-full bg-[#f8f8f8] rounded-xl overflow-hidden border-0">
+      <Card className="w-full bg-[#f8f8f8] dark:bg-[#1a1a1a] rounded-xl overflow-hidden border-0">
         <CardContent className="flex flex-col gap-2.5 p-2.5">
           <div className="flex items-center justify-between w-full">
-            <h3 className="flex-1 font-medium text-black text-base leading-6">
+            <h3 className="flex-1 font-medium text-black dark:text-white text-base leading-6">
               {scribble.title}
             </h3>
             <div className="flex items-center gap-2">
               {scribble.aiSummary && (
-                <Badge className="inline-flex gap-2 px-2 py-1 bg-white rounded-xl items-center h-auto border-0">
+                <Badge className="inline-flex gap-2 px-2 py-1 bg-white dark:bg-[#2a2a2a] rounded-xl items-center h-auto border-0">
                   <SparklesIcon className="w-[14.4px] h-4 text-[rgba(66,133,244,0.8)]" />
                   <span className="font-medium text-[rgba(66,133,244,0.8)] text-sm leading-5">
                     AI Suggested
@@ -182,11 +182,11 @@ export function ScribbleCard({ scribble }: ScribbleCardProps) {
 
           <div className="flex flex-col items-end gap-4 w-full">
             {scribble.aiSummary ? (
-              <p className="w-full font-normal text-[#4b4b4b] text-sm leading-5">
+              <p className="w-full font-normal text-[#4b4b4b] dark:text-[#b0b0b0] text-sm leading-5">
                 {scribble.aiSummary}
               </p>
             ) : (
-              <p className="w-full font-normal text-[#4b4b4b] text-sm leading-5">
+              <p className="w-full font-normal text-[#4b4b4b] dark:text-[#b0b0b0] text-sm leading-5">
                 {scribble.content}
               </p>
             )}
@@ -194,16 +194,16 @@ export function ScribbleCard({ scribble }: ScribbleCardProps) {
             {tasks.length > 0 && (
               <div className="flex flex-col gap-2 w-full">
                 {tasks.map((task) => (
-                  <div key={task.id} className="flex items-center gap-2 w-full bg-white p-2 rounded-lg">
+                  <div key={task.id} className="flex items-center gap-2 w-full bg-white dark:bg-[#2a2a2a] p-2 rounded-lg">
                     <Checkbox
                       checked={task.completed}
                       onCheckedChange={(checked) => handleTaskComplete(task.id, checked as boolean)}
                     />
-                    <span className={`flex-1 text-sm ${task.completed ? 'line-through text-gray-500' : ''}`}>
+                    <span className={`flex-1 text-sm ${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-black dark:text-white'}`}>
                       {task.title}
                     </span>
                     {task.dueDate && (
-                      <div className="flex items-center gap-1 text-xs text-gray-600">
+                      <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
                         <CalendarIcon className="h-3 w-3" />
                         {format(new Date(task.dueDate), "MMM d")}
                       </div>
@@ -244,7 +244,7 @@ export function ScribbleCard({ scribble }: ScribbleCardProps) {
                   setEditingTask(undefined);
                   setShowTaskDialog(true);
                 }}
-                className="font-medium text-[rgba(66,133,244,0.8)] text-sm leading-5 underline h-auto"
+                className="font-medium text-[rgba(66,133,244,0.8)] dark:text-[rgba(100,160,255,0.9)] text-sm leading-5 underline h-auto"
               >
                 Add Task
               </button>
