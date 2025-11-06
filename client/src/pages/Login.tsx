@@ -48,15 +48,11 @@ export function Login() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      // Show success message and redirect
       toast({
         title: "Welcome back!",
         description: "Logging you in...",
       });
-      // Small delay to show the toast, then redirect
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 500);
+      setLocation("/");
     } catch (error: any) {
       setIsSubmitting(false);
       toast({
