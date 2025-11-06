@@ -194,7 +194,7 @@ export function AIChat() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto">
+    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto relative">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -208,9 +208,9 @@ export function AIChat() {
         <p className="text-muted-foreground">Your intelligent task assistant with voice mode</p>
       </motion.div>
 
-      <Card className="flex-1 flex flex-col overflow-hidden bg-card/40 backdrop-blur-xl border-white/10">
+      <Card className="flex-1 flex flex-col overflow-hidden bg-card/40 backdrop-blur-xl border-white/10 mb-20">
         <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-          <div className="space-y-4">
+          <div className="space-y-4 pb-4">
             <AnimatePresence>
               {messages.map((message, index) => (
                 <motion.div
@@ -274,63 +274,69 @@ export function AIChat() {
             )}
           </div>
         </ScrollArea>
+      </Card>
 
-        <div className="border-t p-4">
-          <form onSubmit={handleSubmit} className="flex gap-2">
-            <Input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask me anything or create a task..."
-              className="flex-1"
-              disabled={isLoading}
-              data-testid="input-ai-chat"
-            />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant={isListening ? "default" : "outline"}
-                  onClick={toggleVoiceInput}
-                  disabled={isLoading}
-                  className={`button-fill-effect ${isListening ? "bg-primary animate-pulse" : ""}`}
-                  data-testid="button-voice-input"
-                >
-                  {isListening ? (
-                    <MicOffIcon className="h-5 w-5" />
-                  ) : (
-                    <MicIcon className="h-5 w-5" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {isListening ? "Stop listening" : "Voice input"}
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="submit"
-                  size="icon"
-                  disabled={!input.trim() || isLoading}
-                  className="bg-primary hover:bg-primary/90 button-fill-effect"
-                  data-testid="button-send-message"
-                >
-                  {isLoading ? (
-                    <Loader2Icon className="h-5 w-5 animate-spin" />
-                  ) : (
-                    <SendIcon className="h-5 w-5" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                Send message
-              </TooltipContent>
-            </Tooltip>
+      <div className="fixed bottom-20 md:bottom-8 left-0 right-0 z-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <form onSubmit={handleSubmit}>
+            <div className="relative">
+              <Input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask me anything or create a task..."
+                className="w-full pr-24 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-full"
+                disabled={isLoading}
+                data-testid="input-ai-chat"
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={toggleVoiceInput}
+                      disabled={isLoading}
+                      className={`h-8 w-8 rounded-full ${isListening ? "bg-primary text-white animate-pulse" : ""}`}
+                      data-testid="button-voice-input"
+                    >
+                      {isListening ? (
+                        <MicOffIcon className="h-4 w-4" />
+                      ) : (
+                        <MicIcon className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {isListening ? "Stop listening" : "Voice input"}
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="submit"
+                      size="icon"
+                      disabled={!input.trim() || isLoading}
+                      className="h-8 w-8 rounded-full bg-primary hover:bg-primary/90"
+                      data-testid="button-send-message"
+                    >
+                      {isLoading ? (
+                        <Loader2Icon className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <SendIcon className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Send message
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            </div>
           </form>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
