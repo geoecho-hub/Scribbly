@@ -227,6 +227,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/ai/chat", async (req, res) => {
+    try {
+      const { messages } = req.body;
+      if (!messages || !Array.isArray(messages)) {
+        return res.status(400).json({ message: "Invalid messages format" });
+      }
+
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: messages,
+        max_completion_tokens: 8192,
+      });
+
+      const aiMessage = completion.choices[0]?.message?.content || "I'm sorry, I couldn't process that request.";
+      res.json({ message: aiMessage });
+    } catch (error: any) {
+      console.error("AI chat error:", error);
+      res.status(500).json({ message: "Failed to get AI response" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
