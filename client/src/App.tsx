@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Switch, Route, Link, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -6,13 +7,16 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Scribbles } from "@/pages/Scribbles";
 import { Tasks } from "@/pages/Tasks";
 import { AI } from "@/pages/AI";
+import { Calendar } from "@/pages/Calendar";
 import { Settings } from "@/pages/Settings";
-import { Edit2Icon, CheckSquareIcon, SparklesIcon, SettingsIcon } from "lucide-react";
+import { Onboarding } from "@/components/Onboarding";
+import { Edit2Icon, CheckSquareIcon, SparklesIcon, CalendarIcon, SettingsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Scribbles", path: "/", icon: Edit2Icon },
   { name: "Tasks", path: "/tasks", icon: CheckSquareIcon },
+  { name: "Calendar", path: "/calendar", icon: CalendarIcon },
   { name: "AI", path: "/ai", icon: SparklesIcon },
   { name: "Settings", path: "/settings", icon: SettingsIcon },
 ];
@@ -84,16 +88,34 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function Router() {
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  useEffect(() => {
+    const hasCompletedOnboarding = localStorage.getItem("onboarding_completed");
+    if (!hasCompletedOnboarding) {
+      setShowOnboarding(true);
+    }
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem("onboarding_completed", "true");
+    setShowOnboarding(false);
+  };
+
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Scribbles} />
-        <Route path="/tasks" component={Tasks} />
-        <Route path="/ai" component={AI} />
-        <Route path="/settings" component={Settings} />
-        <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
-      </Switch>
-    </Layout>
+    <>
+      {showOnboarding && <Onboarding onComplete={handleOnboardingComplete} />}
+      <Layout>
+        <Switch>
+          <Route path="/" component={Scribbles} />
+          <Route path="/tasks" component={Tasks} />
+          <Route path="/calendar" component={Calendar} />
+          <Route path="/ai" component={AI} />
+          <Route path="/settings" component={Settings} />
+          <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
+        </Switch>
+      </Layout>
+    </>
   );
 }
 

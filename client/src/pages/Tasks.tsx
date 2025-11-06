@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TaskDialog } from "@/components/TaskDialog";
+import { QuickAddTask } from "@/components/QuickAddTask";
 import { useScribbles, useUpdateTask, useDeleteTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { StarIcon, CalendarIcon, TrashIcon, Edit2Icon } from "lucide-react";
@@ -91,9 +92,12 @@ export function Tasks() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold text-[#111111] mb-2">Tasks</h1>
-        <p className="text-[#4b4b4b]">Manage all your tasks in one place</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold text-[#111111] mb-2">Tasks</h1>
+          <p className="text-[#4b4b4b]">Manage all your tasks in one place</p>
+        </div>
+        <QuickAddTask />
       </div>
 
       {favoriteTasks.length > 0 && (
