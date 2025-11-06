@@ -1,17 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { PlusIcon, ChevronDownIcon, ChevronUpIcon, PenLineIcon, CheckSquareIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
 import { TaskDialog } from "@/components/TaskDialog";
 import { useScribbles, useTasks, useUpdateTask } from "@/lib/api";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
@@ -22,11 +16,29 @@ export const Home = (): JSX.Element => {
   const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
   const [scribblesOpen, setScribblesOpen] = useState(true);
   const [tasksOpen, setTasksOpen] = useState(true);
+  const [fabExpanded, setFabExpanded] = useState(false);
+  const fabRef = useRef<HTMLDivElement>(null);
   
   const { data: scribbles = [], isLoading: scribblesLoading } = useScribbles();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
   const updateTask = useUpdateTask();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (fabRef.current && !fabRef.current.contains(event.target as Node)) {
+        setFabExpanded(false);
+      }
+    };
+
+    if (fabExpanded) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [fabExpanded]);
 
   const handleTaskToggle = async (task: Task, checked: boolean) => {
     try {
@@ -148,33 +160,43 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            className="fixed bottom-20 right-6 md:bottom-8 md:right-8 h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
-            size="icon"
-            data-testid="button-add-menu"
-          >
-            <PlusIcon className="h-6 w-6" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem 
-            onClick={() => setShowNewScribbleDialog(true)}
-            data-testid="menu-item-new-scribble"
-          >
-            <PlusIcon className="mr-2 h-4 w-4" />
-            New Scribble
-          </DropdownMenuItem>
-          <DropdownMenuItem 
-            onClick={() => setShowNewTaskDialog(true)}
-            data-testid="menu-item-new-task"
-          >
-            <PlusIcon className="mr-2 h-4 w-4" />
-            New Task
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3">
+        {fabExpanded && (
+          <>
+            <Button
+              onClick={() => {
+                setShowNewScribbleDialog(true);
+                setFabExpanded(false);
+              }}
+              className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg animate-in slide-in-from-right-5 duration-200"
+              data-testid="button-new-scribble"
+            >
+              <PenLineIcon className="mr-2 h-4 w-4" />
+              Scribble
+            </Button>
+            <Button
+              onClick={() => {
+                setShowNewTaskDialog(true);
+                setFabExpanded(false);
+              }}
+              className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg animate-in slide-in-from-right-5 duration-200"
+              data-testid="button-new-task"
+            >
+              <CheckSquareIcon className="mr-2 h-4 w-4" />
+              Task
+            </Button>
+          </>
+        )}
+        <Button
+          onClick={() => setFabExpanded(!fabExpanded)}
+          className="h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg transition-transform"
+          size="icon"
+          data-testid="button-fab-toggle"
+          style={{ transform: fabExpanded ? 'rotate(45deg)' : 'rotate(0deg)' }}
+        >
+          <PlusIcon className="h-6 w-6" />
+        </Button>
+      </div>
 
       <ScribbleDialog open={showNewScribbleDialog} onOpenChange={setShowNewScribbleDialog} />
       <TaskDialog open={showNewTaskDialog} onOpenChange={setShowNewTaskDialog} />
