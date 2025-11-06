@@ -73,11 +73,9 @@ function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8 pl-[32px] pr-[32px]">
         {children}
       </main>
-
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-10">
         <div className="flex justify-around items-center h-16">
           {navigation.map((item) => {
