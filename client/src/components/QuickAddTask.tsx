@@ -59,7 +59,7 @@ export function QuickAddTask() {
       title: "",
       scribbleId: "",
       completed: false,
-      favorite: false,
+      priority: "normal",
       dueDate: null,
     },
   });
@@ -86,14 +86,11 @@ export function QuickAddTask() {
       }
 
       await createTaskMutation.mutateAsync({
-        scribbleId,
-        data: {
-          title: data.title,
-          completed: data.completed,
-          favorite: data.favorite,
-          dueDate: data.dueDate,
-        },
-      });
+        title: data.title,
+        completed: data.completed,
+        priority: data.priority,
+        dueDate: data.dueDate,
+      } as any);
 
       toast({
         title: "Success",

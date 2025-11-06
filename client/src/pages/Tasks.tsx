@@ -7,7 +7,7 @@ import { TaskDialog } from "@/components/TaskDialog";
 import { QuickAddTask } from "@/components/QuickAddTask";
 import { useScribbles, useUpdateTask, useDeleteTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { StarIcon, CalendarIcon, TrashIcon, Edit2Icon } from "lucide-react";
+import { AlertCircleIcon, CalendarIcon, TrashIcon, Edit2Icon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import {
@@ -56,17 +56,6 @@ export function Tasks() {
     }
   };
 
-  const handleTaskFavorite = async (taskId: string, favorite: boolean) => {
-    try {
-      await updateTaskMutation.mutateAsync({ id: taskId, data: { favorite } });
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update task",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleTaskDelete = async () => {
     if (!deleteTaskId) return;
@@ -86,7 +75,7 @@ export function Tasks() {
     }
   };
 
-  const favoriteTasks = allTasks.filter((t) => t.favorite);
+  const importantTasks = allTasks.filter((t) => t.priority === "important" && !t.completed);
   const upcomingTasks = allTasks.filter((t) => t.dueDate && !t.completed);
   const completedTasks = allTasks.filter((t) => t.completed);
 
@@ -97,21 +86,20 @@ export function Tasks() {
         <p className="text-[#4b4b4b] dark:text-muted-foreground">Manage all your tasks in one place</p>
       </div>
 
-      {favoriteTasks.length > 0 && (
+      {importantTasks.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <StarIcon className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-              Favorites
+              <AlertCircleIcon className="h-5 w-5 text-orange-500" />
+              Important
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {favoriteTasks.map((task) => (
+            {importantTasks.map((task) => (
               <TaskItem
                 key={task.id}
                 task={task}
                 onComplete={handleTaskComplete}
-                onFavorite={handleTaskFavorite}
                 onEdit={() => setEditingTask({ task, scribbleId: task.scribbleId })}
                 onDelete={() => setDeleteTaskId({ id: task.id, scribbleId: task.scribbleId })}
               />
@@ -134,7 +122,6 @@ export function Tasks() {
                 key={task.id}
                 task={task}
                 onComplete={handleTaskComplete}
-                onFavorite={handleTaskFavorite}
                 onEdit={() => setEditingTask({ task, scribbleId: task.scribbleId })}
                 onDelete={() => setDeleteTaskId({ id: task.id, scribbleId: task.scribbleId })}
               />
@@ -154,7 +141,6 @@ export function Tasks() {
                 key={task.id}
                 task={task}
                 onComplete={handleTaskComplete}
-                onFavorite={handleTaskFavorite}
                 onEdit={() => setEditingTask({ task, scribbleId: task.scribbleId })}
                 onDelete={() => setDeleteTaskId({ id: task.id, scribbleId: task.scribbleId })}
               />
@@ -203,13 +189,11 @@ export function Tasks() {
 function TaskItem({
   task,
   onComplete,
-  onFavorite,
   onEdit,
   onDelete,
 }: {
   task: any;
   onComplete: (id: string, completed: boolean) => void;
-  onFavorite: (id: string, favorite: boolean) => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -220,20 +204,18 @@ function TaskItem({
         <p className={`${task.completed ? "line-through text-muted-foreground" : ""}`}>{task.title}</p>
         <p className="text-sm text-muted-foreground">{task.scribbleTitle}</p>
       </div>
+      {task.priority === "important" && (
+        <Badge variant="outline" className="flex items-center gap-1 border-orange-500 text-orange-500">
+          <AlertCircleIcon className="h-3 w-3" />
+          Important
+        </Badge>
+      )}
       {task.dueDate && (
         <Badge variant="outline" className="flex items-center gap-1">
           <CalendarIcon className="h-3 w-3" />
           {format(new Date(task.dueDate), "MMM d")}
         </Badge>
       )}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8"
-        onClick={() => onFavorite(task.id, !task.favorite)}
-      >
-        <StarIcon className={`h-4 w-4 ${task.favorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
-      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="h-8 w-8">

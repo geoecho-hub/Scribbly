@@ -6,10 +6,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateTask, useUpdateTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon, StarIcon } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState<Date | undefined>();
-  const [favorite, setFavorite] = useState(false);
+  const [priority, setPriority] = useState<"normal" | "important">("normal");
   const { toast } = useToast();
   
   const createMutation = useCreateTask();
@@ -36,7 +36,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setTitle(task?.title || "");
       setDescription(task?.description || "");
       setDueDate(task?.dueDate ? new Date(task.dueDate) : undefined);
-      setFavorite(task?.favorite || false);
+      setPriority((task?.priority as "normal" | "important") || "normal");
     }
   }, [open, task]);
 
@@ -51,7 +51,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
             title, 
             description: description || null, 
             dueDate: dueDate ? dueDate.toISOString() : null, 
-            favorite 
+            priority 
           } as any,
         });
         toast({
@@ -63,7 +63,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
           title, 
           description: description || null, 
           dueDate: dueDate ? dueDate.toISOString() : null, 
-          favorite,
+          priority,
           completed: false,
         } as any);
         toast({
@@ -75,7 +75,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setTitle("");
       setDescription("");
       setDueDate(undefined);
-      setFavorite(false);
+      setPriority("normal");
     } catch (error: any) {
       toast({
         title: "Error",
@@ -140,16 +140,17 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <StarIcon className="h-4 w-4" />
-                <Label htmlFor="favorite">Favorite</Label>
-              </div>
-              <Switch
-                id="favorite"
-                checked={favorite}
-                onCheckedChange={setFavorite}
-              />
+            <div className="grid gap-2">
+              <Label htmlFor="priority">Priority</Label>
+              <Select value={priority} onValueChange={(value) => setPriority(value as "normal" | "important")}>
+                <SelectTrigger id="priority" data-testid="select-priority">
+                  <SelectValue placeholder="Select priority" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="normal">Normal</SelectItem>
+                  <SelectItem value="important">Important</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <DialogFooter>
