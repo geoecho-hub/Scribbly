@@ -122,7 +122,7 @@ export function Onboarding() {
               }}
               className="space-y-8"
             >
-              <div className="aspect-square w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden">
+              <div className="aspect-square w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden mb-2">
                 <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
                     <p className="text-sm">{currentData.image}</p>
@@ -131,14 +131,14 @@ export function Onboarding() {
                 </div>
               </div>
 
-              <div className="space-y-4 text-left">
+              <div className="space-y-4 text-left mb-8">
                 <h1 className="text-3xl font-bold">{currentData.title}</h1>
                 <p className="text-muted-foreground text-base leading-relaxed">
                   {currentData.description}
                 </p>
               </div>
 
-              <div className="flex justify-center gap-2 pt-4">
+              <div className="flex justify-center gap-2 mb-8">
                 {onboardingScreens.map((_, index) => (
                   <div
                     key={index}
@@ -151,7 +151,7 @@ export function Onboarding() {
                 ))}
               </div>
 
-              <div className="space-y-3 pt-4">
+              <div className="space-y-3">
                 <Button
                   onClick={isLastScreen ? handleGetStarted : handleNext}
                   className="w-full h-12 bg-primary hover:bg-primary/90 text-base font-medium"
