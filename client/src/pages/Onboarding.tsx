@@ -145,7 +145,7 @@ export function Onboarding() {
       </AnimatePresence>
 
       {/* Indicator - stays visible at all times */}
-      <div className="px-6 mt-6">
+      <div className="px-6 mt-6 flex-shrink-0">
         <div className="flex gap-2">
           {onboardingScreens.map((_, index) => (
             <motion.div
@@ -153,13 +153,14 @@ export function Onboarding() {
               initial={false}
               animate={{
                 width: index === currentScreen ? 32 : 8,
-                backgroundColor: index === currentScreen ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.3)",
               }}
               transition={{
-                duration: 0.4,
+                duration: 0.25,
                 ease: "easeInOut",
               }}
-              className="h-2 rounded-full"
+              className={`h-2 rounded-full transition-colors duration-250 ${
+                index === currentScreen ? "bg-primary" : "bg-muted-foreground/30"
+              }`}
             />
           ))}
         </div>
