@@ -7,6 +7,7 @@ Scribbly is a full-stack note-taking application with AI-powered features. Users
 ## Recent Changes (Nov 6, 2025)
 
 ### Latest Updates
+- **Replit Auth Integration**: Migrated from custom bcrypt-based authentication to Replit's OpenID Connect service. Users now log in with their Replit accounts (supports Google, GitHub, X, Apple, email/password). Implemented passport.js with OpenID Connect strategy, PostgreSQL session storage, and automatic token refresh. Removed old login/signup/onboarding pages in favor of a landing page that redirects to Replit Auth.
 - **Navigation Restructure**: Removed Scribbles and Tasks from navigation bar. Now showing: Home, Calendar, Profile (avatar), and AI Chat. Tasks and Scribbles are accessed from the Home page.
 - **Profile Page**: New dedicated profile page integrating all settings (dark mode, notifications, auto-summaries, voice input) with user avatar display.
 - **AI Chat**: Full ChatGPT-style conversational AI interface using Replit's OpenAI AI Integrations (gpt-5 model). Features real-time streaming-like responses, message history, and chat management.
@@ -48,11 +49,17 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 - Local React state for UI interactions
 
 **Component Organization**
-- Page components: Home, Scribbles, Tasks, Calendar, Profile, AIChat
-- Reusable components: ScribbleCard, ScribbleDialog, TaskDialog, Onboarding, ThemeProvider
+- Page components: Home, Scribbles, Tasks, Calendar, Profile, AIChat, Landing
+- Reusable components: ScribbleCard, ScribbleDialog, TaskDialog, ThemeProvider
 - Full shadcn/ui component library integration (40+ components)
 - Dark mode support via ThemeProvider with localStorage persistence
 - Framer Motion animations for page transitions and element entrance effects
+
+**Authentication (Client-Side)**
+- useAuth hook powered by React Query for session management
+- Landing page for logged-out users with Replit login button
+- Protected routes automatically redirect to Landing when not authenticated
+- Query client configured with credentials: 'include' for session cookies
 
 ### Backend Architecture
 
@@ -65,7 +72,15 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 - RESTful endpoints for scribbles, tasks, and suggested tasks
 - CRUD operations: GET, POST, PATCH, DELETE
 - AI endpoints: POST /api/scribbles/:id/summary, POST /api/ai/chat
+- Auth endpoints: GET /api/login, GET /api/logout, GET /api/auth/user (protected)
 - Validation using Zod schemas from shared directory
+
+**Authentication**
+- Replit Auth (OpenID Connect) via passport.js
+- Session management with PostgreSQL storage (connect-pg-simple)
+- Automatic token refresh and session persistence
+- Protected routes using isAuthenticated middleware
+- Auth configuration per hostname for multi-environment support
 
 **Development Environment**
 - Vite middleware integration in development mode for seamless HMR
@@ -86,11 +101,14 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 - Schema location: shared/schema.ts for frontend/backend sharing
 
 **Data Models**
-- **Users**: id, username, password (authentication prepared but not fully implemented)
+- **Users**: id, email, firstName, lastName, profileImageUrl, timestamps (Replit Auth integration)
+- **Sessions**: sid, sess, expire (PostgreSQL session storage for authentication)
 - **Scribbles**: id, title, content, aiSummary, timestamps  
 - **Tasks**: id, title, description, completed, favorite, dueDate, timestamps (independent entities)
 - **SuggestedTasks**: id, scribbleId (foreign key), taskSuggestion, accepted, timestamps
-- Cascade deletion: suggested tasks are deleted when parent scribble is deleted
+- **ChatSessions**: id, title, timestamps
+- **ChatMessages**: id, sessionId, role, content, taskCreated, timestamp
+- Cascade deletion: suggested tasks deleted when parent scribble deleted, chat messages deleted when session deleted
 
 **Storage Layer**
 - Interface-based storage pattern (IStorage) for potential provider swapping
@@ -108,6 +126,12 @@ Key requests: App-like experience (no scrollbars), fully functional settings, in
 - API endpoints: 
   - POST /api/scribbles/:id/summary (AI scribble summaries)
   - POST /api/ai/chat (conversational AI chat)
+
+**Authentication Service**
+- Replit Auth (OpenID Connect) for user authentication
+- Supports Google, GitHub, X, Apple, and email/password login
+- Dependencies: passport, passport-local, openid-client, connect-pg-simple, memoizee
+- Session storage persisted in PostgreSQL for scalability
 
 **Database Service**
 - Neon Serverless PostgreSQL
