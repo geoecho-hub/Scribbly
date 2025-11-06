@@ -76,6 +76,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8 pl-[32px] pr-[32px]">
         {children}
       </main>
+      <div className="md:hidden fixed bottom-16 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent pointer-events-none z-[9]" />
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-10">
         <div className="flex justify-around items-center h-16">
           {navigation.map((item) => {
@@ -103,7 +104,14 @@ function Layout({ children }: { children: React.ReactNode }) {
                       </AvatarFallback>
                     </Avatar>
                   ) : (
-                    <Icon className={cn("h-6 w-6", isActive && "stroke-[2.5]")} />
+                    <Icon 
+                      className={cn(
+                        "h-6 w-6 transition-all duration-300",
+                        isActive && "scale-110"
+                      )} 
+                      fill={isActive ? "currentColor" : "none"}
+                      strokeWidth={isActive ? 0 : 2}
+                    />
                   )}
                 </span>
               </Link>

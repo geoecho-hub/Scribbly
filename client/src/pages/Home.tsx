@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, ChevronDownIcon, ChevronUpIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon } from "lucide-react";
+import { PlusIcon, ChevronDownIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
+import { cn } from "@/lib/utils";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
 import { TaskDialog } from "@/components/TaskDialog";
 import { useScribbles, useTasks, useUpdateTask, useDeleteTask } from "@/lib/api";
@@ -162,17 +163,17 @@ export const Home = (): JSX.Element => {
         <CollapsibleTrigger asChild>
           <Button 
             variant="ghost" 
-            className="w-full justify-between p-4 h-auto hover:bg-secondary"
+            className="w-full justify-between p-4 h-auto"
             data-testid="button-toggle-scribbles"
           >
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-semibold">Scribbles</h2>
               <span className="text-sm text-muted-foreground">({scribbles.length})</span>
             </div>
-            {scribblesOpen ? <ChevronUpIcon className="h-5 w-5" /> : <ChevronDownIcon className="h-5 w-5" />}
+            <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", scribblesOpen && "rotate-180")} />
           </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-4 mt-4">
+        <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
           {scribblesLoading ? (
             <div className="text-center py-8 text-muted-foreground">Loading scribbles...</div>
           ) : scribbles.length === 0 ? (
@@ -205,17 +206,17 @@ export const Home = (): JSX.Element => {
         <CollapsibleTrigger asChild>
           <Button 
             variant="ghost" 
-            className="w-full justify-between p-4 h-auto hover:bg-secondary"
+            className="w-full justify-between p-4 h-auto"
             data-testid="button-toggle-tasks"
           >
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-semibold">Tasks</h2>
               <span className="text-sm text-muted-foreground">({tasks.length})</span>
             </div>
-            {tasksOpen ? <ChevronUpIcon className="h-5 w-5" /> : <ChevronDownIcon className="h-5 w-5" />}
+            <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", tasksOpen && "rotate-180")} />
           </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-4 mt-4">
+        <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
           {tasksLoading ? (
             <div className="text-center py-8 text-muted-foreground">Loading tasks...</div>
           ) : tasks.length === 0 ? (
@@ -237,7 +238,7 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
-      <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3">
+      <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-20">
         <AnimatePresence>
           {fabExpanded && (
             <>
