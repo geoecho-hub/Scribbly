@@ -29,10 +29,13 @@ import {
 export function Profile() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
-  const { logout, user } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
-  const [username, setUsername] = useState(user?.username || localStorage.getItem("username") || "User");
+  const displayName = user && typeof user === 'object' && 'firstName' in user && 'lastName' in user 
+    ? `${user.firstName} ${user.lastName}`.trim() 
+    : localStorage.getItem("username") || "User";
+  const [username, setUsername] = useState(displayName);
   const [profilePicture, setProfilePicture] = useState<string | null>(localStorage.getItem("profilePicture"));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [notifications, setNotifications] = useState(
@@ -73,6 +76,7 @@ export function Profile() {
         const result = reader.result as string;
         setProfilePicture(result);
         localStorage.setItem("profilePicture", result);
+        window.dispatchEvent(new Event("profilePictureUpdated"));
         toast({
           title: "Profile picture updated",
           description: "Your profile picture has been changed successfully",
@@ -85,6 +89,7 @@ export function Profile() {
   const handleRemoveProfilePicture = () => {
     setProfilePicture(null);
     localStorage.removeItem("profilePicture");
+    window.dispatchEvent(new Event("profilePictureUpdated"));
     toast({
       title: "Profile picture removed",
       description: "Your profile picture has been removed",
@@ -139,13 +144,8 @@ export function Profile() {
     setTheme(checked ? "dark" : "light");
   };
 
-  const handleLogout = async () => {
-    await logout();
-    setLocation("/login");
-    toast({
-      title: "Logged out",
-      description: "You have been logged out successfully",
-    });
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
   };
 
   return (

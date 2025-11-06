@@ -1,23 +1,22 @@
-import { useEffect } from "react";
-import { Switch, Route, Link, useLocation, Redirect } from "wouter";
+import { useEffect, useState } from "react";
+import { Switch, Route, Link, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { AuthProvider, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { Home } from "@/pages/Home";
 import { Scribbles } from "@/pages/Scribbles";
 import { Tasks } from "@/pages/Tasks";
 import { Calendar } from "@/pages/Calendar";
 import { Profile } from "@/pages/Profile";
 import { AIChat } from "@/pages/AIChat";
-import { Onboarding } from "@/pages/Onboarding";
-import { Login } from "@/pages/Login";
-import { SignUp } from "@/pages/SignUp";
+import { Landing } from "@/pages/Landing";
 import { HiOutlineHome, HiHome, HiOutlineCalendar, HiCalendar, HiOutlineChatBubbleLeftRight, HiChatBubbleLeftRight, HiOutlineUser, HiUser } from "react-icons/hi2";
 import { cn } from "@/lib/utils";
+import logoImage from "@assets/Logo_1762460700234.png";
 
 const navigation = [
   { name: "Home", path: "/", iconOutline: HiOutlineHome, iconFilled: HiHome },
@@ -28,6 +27,21 @@ const navigation = [
 
 function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [profilePicture, setProfilePicture] = useState<string | null>(localStorage.getItem("profilePicture"));
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setProfilePicture(localStorage.getItem("profilePicture"));
+    };
+    
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("profilePictureUpdated", handleStorageChange);
+    
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("profilePictureUpdated", handleStorageChange);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -35,7 +49,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <img src="/attached_assets/Logo_1762460700234.png" alt="Scribbly Logo" className="h-10 w-auto dark:invert" />
+              <img src={logoImage} alt="Scribbly Logo" className="h-10 w-auto dark:invert" />
             </div>
             <nav className="hidden md:flex gap-1">
               {navigation.map((item) => {
@@ -43,7 +57,6 @@ function Layout({ children }: { children: React.ReactNode }) {
                 const Icon = isActive ? item.iconFilled : item.iconOutline;
                 const isProfile = item.path === "/profile";
                 const username = localStorage.getItem("username") || "User";
-                const profilePicture = localStorage.getItem("profilePicture");
                 const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
                 
                 return (
@@ -92,7 +105,6 @@ function Layout({ children }: { children: React.ReactNode }) {
             const Icon = isActive ? item.iconFilled : item.iconOutline;
             const isProfile = item.path === "/profile";
             const username = localStorage.getItem("username") || "User";
-            const profilePicture = localStorage.getItem("profilePicture");
             const initials = username.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
             
             return (
@@ -135,10 +147,9 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
-  const { isAuthenticated, loading } = useAuth();
-  const [location] = useLocation();
+  const { isAuthenticated, isLoading } = useAuth();
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -150,25 +161,16 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
   }
 
   if (!isAuthenticated) {
-    // Always start with onboarding
-    return <Redirect to="/onboarding" />;
+    return <Landing />;
   }
 
   return <Component />;
 }
 
 function Router() {
-  const { isAuthenticated, loading } = useAuth();
-  const [location] = useLocation();
+  const { isAuthenticated, isLoading } = useAuth();
 
-  useEffect(() => {
-    const hasOnboardingCompleted = localStorage.getItem("onboarding_completed");
-    if (!loading && isAuthenticated && (location === "/login" || location === "/signup" || (location === "/onboarding" && hasOnboardingCompleted))) {
-      window.location.href = "/";
-    }
-  }, [isAuthenticated, loading, location]);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -181,9 +183,6 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/onboarding" component={Onboarding} />
-      <Route path="/login" component={Login} />
-      <Route path="/signup" component={SignUp} />
       <Route path="/">
         <ProtectedRoute component={() => (
           <Layout>
@@ -235,12 +234,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light">
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Router />
-          </TooltipProvider>
-        </AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
