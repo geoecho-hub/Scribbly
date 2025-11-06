@@ -48,16 +48,22 @@ export function Login() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      // Force hard redirect to ensure state is fully updated
-      window.location.href = "/";
+      // Show success message and redirect
+      toast({
+        title: "Welcome back!",
+        description: "Logging you in...",
+      });
+      // Small delay to show the toast, then redirect
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 500);
     } catch (error: any) {
+      setIsSubmitting(false);
       toast({
         title: "Error",
         description: error.message || "Invalid credentials",
         variant: "destructive",
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -149,8 +155,20 @@ export function Login() {
     );
   }
 
-  // Password input step
+  // Password input step  
   if (loginStep === 2) {
+    if (isSubmitting) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
+            <p className="mt-4 text-lg font-medium">Logging you in...</p>
+            <p className="mt-2 text-sm text-muted-foreground">Please wait</p>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-background flex flex-col px-6">
         <motion.div
