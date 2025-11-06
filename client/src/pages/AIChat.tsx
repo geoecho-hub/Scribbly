@@ -3,15 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { SendIcon, BotIcon, UserIcon, Loader2Icon } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SendIcon, BotIcon, UserIcon, Loader2Icon, MicIcon, MicOffIcon, ListTodoIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
+  taskCreated?: boolean;
 }
 
 export function AIChat() {
@@ -19,14 +22,16 @@ export function AIChat() {
     {
       id: "welcome",
       role: "assistant",
-      content: "Hello! I'm your AI assistant. How can I help you today?",
+      content: "Hi! I'm Scribbly AI, your intelligent task assistant. I can help you create tasks, manage your workflow, or just chat. Try saying 'Add a task to buy groceries tomorrow' or ask me anything!",
       timestamp: new Date(),
     },
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -34,6 +39,86 @@ export function AIChat() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        setIsListening(false);
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
+        setIsListening(false);
+        toast({
+          title: "Voice input error",
+          description: "Could not process voice input. Please try again.",
+          variant: "destructive",
+        });
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+      };
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, [toast]);
+
+  const toggleVoiceInput = () => {
+    if (!recognitionRef.current) {
+      toast({
+        title: "Voice input not supported",
+        description: "Your browser doesn't support voice input.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+      toast({
+        title: "Listening...",
+        description: "Speak now to input your message",
+      });
+    }
+  };
+
+  const tryCreateTask = async (userInput: string) => {
+    try {
+      const response = await fetch("/api/ai/create-task", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: userInput }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+        return data.message;
+      }
+    } catch (error) {
+      return null;
+    }
+    return null;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,37 +132,55 @@ export function AIChat() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    const currentInput = input;
     setInput("");
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messages: [...messages, userMessage].map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        }),
-      });
+      const taskMessage = await tryCreateTask(currentInput);
 
-      if (!response.ok) {
-        throw new Error("Failed to get AI response");
+      if (taskMessage) {
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: taskMessage + " ✅",
+          timestamp: new Date(),
+          taskCreated: true,
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+        toast({
+          title: "Task created",
+          description: "I've added that task for you!",
+        });
+      } else {
+        const response = await fetch("/api/ai/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            messages: [...messages, userMessage].map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to get AI response");
+        }
+
+        const data = await response.json();
+
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: data.message,
+          timestamp: new Date(),
+        };
+
+        setMessages((prev) => [...prev, assistantMessage]);
       }
-
-      const data = await response.json();
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: data.message,
-        timestamp: new Date(),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -98,8 +201,11 @@ export function AIChat() {
         transition={{ duration: 0.3 }}
         className="mb-4"
       >
-        <h1 className="text-3xl font-semibold mb-2">AI Assistant</h1>
-        <p className="text-muted-foreground">Chat with your intelligent assistant</p>
+        <h1 className="text-3xl font-semibold mb-2 flex items-center gap-2">
+          <BotIcon className="h-8 w-8 text-primary" />
+          Scribbly AI
+        </h1>
+        <p className="text-muted-foreground">Your intelligent task assistant with voice mode</p>
       </motion.div>
 
       <Card className="flex-1 flex flex-col overflow-hidden">
@@ -117,24 +223,26 @@ export function AIChat() {
                   }`}
                 >
                   {message.role === "assistant" && (
-                    <div className="flex-shrink-0 h-8 w-8 rounded-full bg-[#4285f4] flex items-center justify-center">
+                    <div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                       <BotIcon className="h-5 w-5 text-white" />
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] rounded-lg p-3 ${
+                    className={`max-w-[80%] rounded-xl p-3 ${
                       message.role === "user"
-                        ? "bg-[#4285f4] text-white"
-                        : "bg-secondary text-foreground"
+                        ? "bg-primary text-white"
+                        : "bg-muted text-foreground"
                     }`}
                   >
+                    {message.taskCreated && (
+                      <div className="flex items-center gap-1 text-xs mb-1 opacity-75">
+                        <ListTodoIcon className="h-3 w-3" />
+                        <span>Task Created</span>
+                      </div>
+                    )}
                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                     <p
-                      className={`text-xs mt-1 ${
-                        message.role === "user"
-                          ? "text-blue-100"
-                          : "text-muted-foreground"
-                      }`}
+                      className={`text-xs mt-1 opacity-60`}
                     >
                       {message.timestamp.toLocaleTimeString([], {
                         hour: "2-digit",
@@ -143,7 +251,7 @@ export function AIChat() {
                     </p>
                   </div>
                   {message.role === "user" && (
-                    <div className="flex-shrink-0 h-8 w-8 rounded-full bg-secondary flex items-center justify-center">
+                    <div className="flex-shrink-0 h-8 w-8 rounded-full bg-muted flex items-center justify-center">
                       <UserIcon className="h-5 w-5 text-foreground" />
                     </div>
                   )}
@@ -156,10 +264,10 @@ export function AIChat() {
                 animate={{ opacity: 1, y: 0 }}
                 className="flex gap-3"
               >
-                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-[#4285f4] flex items-center justify-center">
+                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                   <BotIcon className="h-5 w-5 text-white" />
                 </div>
-                <div className="bg-secondary text-foreground rounded-lg p-3">
+                <div className="bg-muted text-foreground rounded-xl p-3">
                   <Loader2Icon className="h-5 w-5 animate-spin" />
                 </div>
               </motion.div>
@@ -173,24 +281,53 @@ export function AIChat() {
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your message..."
+              placeholder="Ask me anything or create a task..."
               className="flex-1"
               disabled={isLoading}
               data-testid="input-ai-chat"
             />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!input.trim() || isLoading}
-              className="bg-[#4285f4] hover:bg-[#4285f4]/90"
-              data-testid="button-send-message"
-            >
-              {isLoading ? (
-                <Loader2Icon className="h-5 w-5 animate-spin" />
-              ) : (
-                <SendIcon className="h-5 w-5" />
-              )}
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant={isListening ? "default" : "outline"}
+                  onClick={toggleVoiceInput}
+                  disabled={isLoading}
+                  className={`button-fill-effect ${isListening ? "bg-primary animate-pulse" : ""}`}
+                  data-testid="button-voice-input"
+                >
+                  {isListening ? (
+                    <MicOffIcon className="h-5 w-5" />
+                  ) : (
+                    <MicIcon className="h-5 w-5" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isListening ? "Stop listening" : "Voice input"}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={!input.trim() || isLoading}
+                  className="bg-primary hover:bg-primary/90 button-fill-effect"
+                  data-testid="button-send-message"
+                >
+                  {isLoading ? (
+                    <Loader2Icon className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <SendIcon className="h-5 w-5" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Send message
+              </TooltipContent>
+            </Tooltip>
           </form>
         </div>
       </Card>

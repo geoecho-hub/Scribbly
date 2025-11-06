@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskDialog } from "@/components/TaskDialog";
 import { useTasks, useUpdateTask, useDeleteTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { AlertCircleIcon, CalendarIcon, TrashIcon, Edit2Icon } from "lucide-react";
+import { CalendarIcon, TrashIcon, Edit2Icon, MoreVerticalIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import {
@@ -25,7 +25,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MoreVerticalIcon } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function Tasks() {
@@ -48,7 +47,6 @@ export function Tasks() {
     }
   };
 
-
   const handleTaskDelete = async () => {
     if (!deleteTaskId) return;
     try {
@@ -67,32 +65,43 @@ export function Tasks() {
     }
   };
 
-  const importantTasks = allTasks.filter((t) => t.priority === "important" && !t.completed);
-  const upcomingTasks = allTasks.filter((t) => t.dueDate && !t.completed);
-  const completedTasks = allTasks.filter((t) => t.completed);
+  const activeTasks = allTasks.filter((t) => !t.completed);
+  const finishedTasks = allTasks.filter((t) => t.completed);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold text-[#111111] dark:text-foreground mb-2">Tasks</h1>
-        <p className="text-[#4b4b4b] dark:text-muted-foreground">Manage all your tasks in one place</p>
-      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <h1 className="text-3xl font-semibold mb-2">Tasks</h1>
+        <p className="text-muted-foreground">Manage your active and finished tasks</p>
+      </motion.div>
 
-      {importantTasks.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <AlertCircleIcon className="h-5 w-5 text-orange-500" />
-                Important
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {importantTasks.map((task, index) => (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+      >
+        <Tabs defaultValue="active" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="active" className="button-fill-effect">
+              Active ({activeTasks.length})
+            </TabsTrigger>
+            <TabsTrigger value="finished" className="button-fill-effect">
+              Finished ({finishedTasks.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="active" className="space-y-3">
+            {activeTasks.length === 0 ? (
+              <div className="text-center py-16 text-muted-foreground">
+                <p className="text-lg">No active tasks</p>
+                <p className="text-sm mt-2">All tasks completed! 🎉</p>
+              </div>
+            ) : (
+              activeTasks.map((task, index) => (
                 <motion.div
                   key={task.id}
                   initial={{ opacity: 0, x: -20 }}
@@ -106,27 +115,18 @@ export function Tasks() {
                     onDelete={() => setDeleteTaskId(task.id)}
                   />
                 </motion.div>
-              ))}
-            </CardContent>
-          </Card>
-        </motion.div>
-      )}
+              ))
+            )}
+          </TabsContent>
 
-      {upcomingTasks.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CalendarIcon className="h-5 w-5 text-[#4285f4]" />
-                Upcoming
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {upcomingTasks.map((task, index) => (
+          <TabsContent value="finished" className="space-y-3">
+            {finishedTasks.length === 0 ? (
+              <div className="text-center py-16 text-muted-foreground">
+                <p className="text-lg">No finished tasks</p>
+                <p className="text-sm mt-2">Complete tasks to see them here</p>
+              </div>
+            ) : (
+              finishedTasks.map((task, index) => (
                 <motion.div
                   key={task.id}
                   initial={{ opacity: 0, x: -20 }}
@@ -140,48 +140,11 @@ export function Tasks() {
                     onDelete={() => setDeleteTaskId(task.id)}
                   />
                 </motion.div>
-              ))}
-            </CardContent>
-          </Card>
-        </motion.div>
-      )}
-
-      {completedTasks.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle>Completed</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {completedTasks.map((task, index) => (
-                <motion.div
-                  key={task.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.2, delay: index * 0.05 }}
-                >
-                  <TaskItem
-                    task={task}
-                    onComplete={handleTaskComplete}
-                    onEdit={() => setEditingTask(task)}
-                    onDelete={() => setDeleteTaskId(task.id)}
-                  />
-                </motion.div>
-              ))}
-            </CardContent>
-          </Card>
-        </motion.div>
-      )}
-
-      {allTasks.length === 0 && (
-        <div className="text-center py-12 text-muted-foreground">
-          No tasks yet. Click the + button to create one!
-        </div>
-      )}
+              ))
+            )}
+          </TabsContent>
+        </Tabs>
+      </motion.div>
 
       {editingTask && (
         <TaskDialog
@@ -201,7 +164,7 @@ export function Tasks() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleTaskDelete} className="bg-destructive text-destructive-foreground">
+            <AlertDialogAction onClick={handleTaskDelete} className="bg-destructive text-destructive-foreground button-fill-effect">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -223,20 +186,20 @@ function TaskItem({
   onDelete: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 p-3 bg-[#f8f8f8] dark:bg-card rounded-lg">
-      <Checkbox checked={task.completed} onCheckedChange={(checked) => onComplete(task.id, checked as boolean)} />
+    <div className="flex items-center gap-3 p-4 bg-card rounded-xl hover:shadow-sm transition-shadow border border-border">
+      <Checkbox 
+        checked={task.completed} 
+        onCheckedChange={(checked) => onComplete(task.id, checked as boolean)}
+        data-testid={`checkbox-task-${task.id}`}
+      />
       <div className="flex-1">
-        <p className={`${task.completed ? "line-through text-muted-foreground" : ""}`}>{task.title}</p>
+        <p className={`font-medium ${task.completed ? "line-through text-muted-foreground" : ""}`}>
+          {task.title}
+        </p>
         {task.description && (
           <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
         )}
       </div>
-      {task.priority === "important" && (
-        <Badge variant="outline" className="flex items-center gap-1 border-orange-500 text-orange-500">
-          <AlertCircleIcon className="h-3 w-3" />
-          Important
-        </Badge>
-      )}
       {task.dueDate && (
         <Badge variant="outline" className="flex items-center gap-1">
           <CalendarIcon className="h-3 w-3" />
@@ -245,16 +208,16 @@ function TaskItem({
       )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8">
+          <Button variant="ghost" size="icon" className="h-8 w-8 button-fill-effect" data-testid={`button-task-menu-${task.id}`}>
             <MoreVerticalIcon className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onEdit}>
+          <DropdownMenuItem onClick={onEdit} data-testid={`button-edit-task-${task.id}`}>
             <Edit2Icon className="mr-2 h-4 w-4" />
             Edit
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={onDelete} className="text-destructive">
+          <DropdownMenuItem onClick={onDelete} className="text-destructive" data-testid={`button-delete-task-${task.id}`}>
             <TrashIcon className="mr-2 h-4 w-4" />
             Delete
           </DropdownMenuItem>

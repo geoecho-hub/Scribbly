@@ -1,29 +1,20 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
-import { useScribbles, useUpdateTask } from "@/lib/api";
+import { useTasks, useUpdateTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { format, isSameDay, startOfMonth, endOfMonth } from "date-fns";
-import { ChevronLeftIcon, ChevronRightIcon, CalendarIcon } from "lucide-react";
+import { format, isSameDay, startOfMonth, endOfMonth, isToday } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 import type { Task } from "@shared/schema";
+import { motion } from "framer-motion";
 
 export function Calendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
-  const { data: scribbles = [] } = useScribbles();
+  const { data: allTasks = [] } = useTasks();
   const updateTaskMutation = useUpdateTask();
   const { toast } = useToast();
-
-  const allTasks = scribbles.flatMap((scribble) =>
-    (scribble as any).tasks?.map((task: Task) => ({
-      ...task,
-      scribbleTitle: scribble.title,
-      scribbleId: scribble.id,
-    })) || []
-  );
 
   const tasksWithDueDates = allTasks.filter((t) => t.dueDate);
 
@@ -65,99 +56,113 @@ export function Calendar() {
     },
   };
 
-  const modifiersStyles = {
-    hasTasks: {
-      fontWeight: "bold",
-      position: "relative" as const,
-    },
-  };
-
   const modifiersClassNames = {
-    hasTasks: "has-tasks",
+    hasTasks: "has-tasks-dot",
   };
-
-  const upcomingTasks = tasksWithDueDates
-    .filter((t) => !t.completed && new Date(t.dueDate!) >= new Date())
-    .sort((a, b) => new Date(a.dueDate!).getTime() - new Date(b.dueDate!).getTime())
-    .slice(0, 5);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold text-[#111111] mb-2">Calendar</h1>
-        <p className="text-[#4b4b4b]">View and manage your tasks by date</p>
-      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <h1 className="text-3xl font-semibold mb-2">Calendar</h1>
+        <p className="text-muted-foreground">View and manage your tasks by date</p>
+      </motion.div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarIcon className="h-5 w-5 text-[#4285f4]" />
-              {format(currentMonth, "MMMM yyyy")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <style>{`
-              .has-tasks::after {
-                content: '';
-                position: absolute;
-                bottom: 2px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 4px;
-                height: 4px;
-                border-radius: 50%;
-                background-color: #4285f4;
-              }
-              .rdp {
-                width: 100%;
-              }
-              .rdp-months {
-                width: 100%;
-              }
-              .rdp-month {
-                width: 100%;
-              }
-              .rdp-table {
-                width: 100%;
-                max-width: 100%;
-              }
-              .rdp-head_cell,
-              .rdp-cell {
-                width: 14.28%;
-              }
-            `}</style>
-            <CalendarComponent
-              mode="single"
-              selected={selectedDate}
-              onSelect={(date) => date && setSelectedDate(date)}
-              month={currentMonth}
-              onMonthChange={setCurrentMonth}
-              modifiers={modifiers}
-              modifiersStyles={modifiersStyles}
-              modifiersClassNames={modifiersClassNames}
-              className="rounded-md border"
-              data-testid="calendar-component"
-            />
-          </CardContent>
-        </Card>
+      <div className="grid lg:grid-cols-[1fr,400px] gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+        >
+          <Card className="overflow-hidden">
+            <CardContent className="p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                  <CalendarIcon className="h-5 w-5 text-primary" />
+                  {format(currentMonth, "MMMM yyyy")}
+                </h2>
+              </div>
+              
+              <style>{`
+                .has-tasks-dot::after {
+                  content: '';
+                  position: absolute;
+                  bottom: 4px;
+                  left: 50%;
+                  transform: translateX(-50%);
+                  width: 4px;
+                  height: 4px;
+                  border-radius: 50%;
+                  background: hsl(var(--primary));
+                }
+                .rdp {
+                  width: 100%;
+                }
+                .rdp-months {
+                  width: 100%;
+                }
+                .rdp-month {
+                  width: 100%;
+                }
+                .rdp-table {
+                  width: 100%;
+                  max-width: 100%;
+                }
+                .rdp-head_cell,
+                .rdp-cell {
+                  width: 14.28%;
+                  padding: 0.75rem 0;
+                }
+                .rdp-day {
+                  border-radius: 0.75rem;
+                }
+              `}</style>
+              
+              <CalendarComponent
+                mode="single"
+                selected={selectedDate}
+                onSelect={(date) => date && setSelectedDate(date)}
+                month={currentMonth}
+                onMonthChange={setCurrentMonth}
+                modifiers={modifiers}
+                modifiersClassNames={modifiersClassNames}
+                className="w-full"
+                data-testid="calendar-component"
+              />
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <div className="space-y-4">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+          className="space-y-4"
+        >
           <Card>
-            <CardHeader>
-              <CardTitle>
-                {format(selectedDate, "MMMM d, yyyy")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
+              <div className="mb-4">
+                <h3 className="font-semibold text-lg">
+                  {isToday(selectedDate) ? "Today" : format(selectedDate, "MMMM d, yyyy")}
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {tasksForSelectedDate.length} {tasksForSelectedDate.length === 1 ? "task" : "tasks"}
+                </p>
+              </div>
+
               {tasksForSelectedDate.length === 0 ? (
-                <p className="text-center text-gray-500 py-8">No tasks for this date</p>
+                <div className="text-center py-12 text-muted-foreground">
+                  <p className="text-sm">No tasks scheduled</p>
+                </div>
               ) : (
                 <div className="space-y-3">
                   {tasksForSelectedDate.map((task) => (
                     <div
                       key={task.id}
-                      className="flex items-start gap-3 p-3 bg-[#f8f8f8] rounded-lg"
+                      className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
                       data-testid={`task-${task.id}`}
                     >
                       <Checkbox
@@ -167,56 +172,27 @@ export function Calendar() {
                         }
                         data-testid={`checkbox-task-${task.id}`}
                       />
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <p
-                          className={`${
-                            task.completed ? "line-through text-gray-500" : "text-gray-900"
+                          className={`font-medium ${
+                            task.completed ? "line-through text-muted-foreground" : ""
                           }`}
                         >
                           {task.title}
                         </p>
-                        <p className="text-sm text-gray-500">{task.scribbleTitle}</p>
+                        {task.description && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                            {task.description}
+                          </p>
+                        )}
                       </div>
-                      {task.favorite && (
-                        <Badge variant="outline" className="text-yellow-600 border-yellow-600">
-                          Favorite
-                        </Badge>
-                      )}
                     </div>
                   ))}
                 </div>
               )}
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming Tasks</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {upcomingTasks.length === 0 ? (
-                <p className="text-center text-gray-500 py-4">No upcoming tasks</p>
-              ) : (
-                <div className="space-y-2">
-                  {upcomingTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="flex items-center justify-between p-2 hover:bg-gray-50 rounded"
-                    >
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{task.title}</p>
-                        <p className="text-xs text-gray-500">{task.scribbleTitle}</p>
-                      </div>
-                      <Badge variant="outline" className="text-xs">
-                        {format(new Date(task.dueDate!), "MMM d")}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

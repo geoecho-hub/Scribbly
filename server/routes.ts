@@ -249,6 +249,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/ai/create-task", async (req, res) => {
+    try {
+      const { message } = req.body;
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          {
+            role: "system",
+            content: `You are Scribbly AI, a helpful assistant that extracts task information from user messages. 
+When a user asks you to create a task, respond with a JSON object containing:
+- title (required): brief task title (max 100 chars)
+- description (optional): detailed description
+- dueDate (optional): ISO date string if mentioned
+- priority (optional): "important" if explicitly mentioned as important/urgent
+
+If the message is not a task creation request, respond with: {"error": "Not a task creation request"}
+
+Examples:
+User: "Add a task to buy groceries tomorrow"
+Response: {"title": "Buy groceries", "dueDate": "<tomorrow's date in ISO>"}
+
+User: "Remind me to call mom, it's important"
+Response: {"title": "Call mom", "priority": "important"}`,
+          },
+          {
+            role: "user",
+            content: message,
+          },
+        ],
+        temperature: 0.3,
+        max_completion_tokens: 200,
+      });
+
+      const responseText = completion.choices[0]?.message?.content || "{}";
+      const taskData = JSON.parse(responseText);
+
+      if (taskData.error) {
+        return res.status(400).json({ message: taskData.error });
+      }
+
+      if (!taskData.title) {
+        return res.status(400).json({ message: "Could not extract task information" });
+      }
+
+      const task = await storage.createTask({
+        title: taskData.title,
+        description: taskData.description || "",
+        completed: false,
+        dueDate: taskData.dueDate || null,
+        priority: taskData.priority || "normal",
+      });
+
+      res.status(201).json({ task, message: `Task created: ${task.title}` });
+    } catch (error: any) {
+      console.error("AI task creation error:", error);
+      res.status(500).json({ message: "Failed to create task from AI" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

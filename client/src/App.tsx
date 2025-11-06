@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 const navigation = [
   { name: "Home", path: "/", icon: HomeIcon },
   { name: "Calendar", path: "/calendar", icon: CalendarIcon },
-  { name: "AI Chat", path: "/ai-chat", icon: MessageSquareIcon },
+  { name: "Scribbly AI", path: "/ai-chat", icon: MessageSquareIcon },
   { name: "Profile", path: "/profile", icon: UserCircle2Icon },
 ];
 
