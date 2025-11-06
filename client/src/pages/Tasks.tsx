@@ -4,8 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TaskDialog } from "@/components/TaskDialog";
-import { QuickAddTask } from "@/components/QuickAddTask";
-import { useScribbles, useUpdateTask, useDeleteTask } from "@/lib/api";
+import { useTasks, useUpdateTask, useDeleteTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { AlertCircleIcon, CalendarIcon, TrashIcon, Edit2Icon } from "lucide-react";
 import { format } from "date-fns";
@@ -29,20 +28,12 @@ import {
 import { MoreVerticalIcon } from "lucide-react";
 
 export function Tasks() {
-  const { data: scribbles = [] } = useScribbles();
-  const [editingTask, setEditingTask] = useState<{ task: Task; scribbleId: string } | undefined>();
-  const [deleteTaskId, setDeleteTaskId] = useState<{ id: string; scribbleId: string } | undefined>();
+  const { data: allTasks = [] } = useTasks();
+  const [editingTask, setEditingTask] = useState<Task | undefined>();
+  const [deleteTaskId, setDeleteTaskId] = useState<string | undefined>();
   const updateTaskMutation = useUpdateTask();
   const deleteTaskMutation = useDeleteTask();
   const { toast } = useToast();
-
-  const allTasks = scribbles.flatMap((scribble) =>
-    (scribble as any).tasks?.map((task: Task) => ({
-      ...task,
-      scribbleTitle: scribble.title,
-      scribbleId: scribble.id,
-    })) || []
-  );
 
   const handleTaskComplete = async (taskId: string, completed: boolean) => {
     try {
@@ -60,7 +51,7 @@ export function Tasks() {
   const handleTaskDelete = async () => {
     if (!deleteTaskId) return;
     try {
-      await deleteTaskMutation.mutateAsync(deleteTaskId);
+      await deleteTaskMutation.mutateAsync({ id: deleteTaskId } as any);
       toast({
         title: "Success",
         description: "Task deleted successfully",
@@ -100,8 +91,8 @@ export function Tasks() {
                 key={task.id}
                 task={task}
                 onComplete={handleTaskComplete}
-                onEdit={() => setEditingTask({ task, scribbleId: task.scribbleId })}
-                onDelete={() => setDeleteTaskId({ id: task.id, scribbleId: task.scribbleId })}
+                onEdit={() => setEditingTask(task)}
+                onDelete={() => setDeleteTaskId(task.id)}
               />
             ))}
           </CardContent>
@@ -122,8 +113,8 @@ export function Tasks() {
                 key={task.id}
                 task={task}
                 onComplete={handleTaskComplete}
-                onEdit={() => setEditingTask({ task, scribbleId: task.scribbleId })}
-                onDelete={() => setDeleteTaskId({ id: task.id, scribbleId: task.scribbleId })}
+                onEdit={() => setEditingTask(task)}
+                onDelete={() => setDeleteTaskId(task.id)}
               />
             ))}
           </CardContent>
@@ -141,8 +132,8 @@ export function Tasks() {
                 key={task.id}
                 task={task}
                 onComplete={handleTaskComplete}
-                onEdit={() => setEditingTask({ task, scribbleId: task.scribbleId })}
-                onDelete={() => setDeleteTaskId({ id: task.id, scribbleId: task.scribbleId })}
+                onEdit={() => setEditingTask(task)}
+                onDelete={() => setDeleteTaskId(task.id)}
               />
             ))}
           </CardContent>
@@ -151,7 +142,7 @@ export function Tasks() {
 
       {allTasks.length === 0 && (
         <div className="text-center py-12 text-muted-foreground">
-          No tasks yet. Create a scribble and add tasks to it!
+          No tasks yet. Click the + button to create one!
         </div>
       )}
 
@@ -159,8 +150,7 @@ export function Tasks() {
         <TaskDialog
           open={true}
           onOpenChange={(open) => !open && setEditingTask(undefined)}
-          scribbleId={editingTask.scribbleId}
-          task={editingTask.task}
+          task={editingTask}
         />
       )}
 
@@ -180,8 +170,6 @@ export function Tasks() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <QuickAddTask />
     </div>
   );
 }
@@ -202,7 +190,9 @@ function TaskItem({
       <Checkbox checked={task.completed} onCheckedChange={(checked) => onComplete(task.id, checked as boolean)} />
       <div className="flex-1">
         <p className={`${task.completed ? "line-through text-muted-foreground" : ""}`}>{task.title}</p>
-        <p className="text-sm text-muted-foreground">{task.scribbleTitle}</p>
+        {task.description && (
+          <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+        )}
       </div>
       {task.priority === "important" && (
         <Badge variant="outline" className="flex items-center gap-1 border-orange-500 text-orange-500">
