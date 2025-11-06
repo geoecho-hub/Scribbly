@@ -73,7 +73,7 @@ function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8 pl-[32px] pr-[32px]">
+      <main className="max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8">
         {children}
       </main>
       <div className="md:hidden fixed bottom-16 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent pointer-events-none z-[9]" />

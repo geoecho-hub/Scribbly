@@ -35,8 +35,9 @@ export const Home = (): JSX.Element => {
   const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
   const [deleteTaskId, setDeleteTaskId] = useState<string | undefined>();
-  const [scribblesOpen, setScribblesOpen] = useState(true);
-  const [tasksOpen, setTasksOpen] = useState(true);
+  const [scribblesOpen, setScribblesOpen] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const [doneOpen, setDoneOpen] = useState(false);
   const [fabExpanded, setFabExpanded] = useState(false);
   const fabRef = useRef<HTMLDivElement>(null);
   
@@ -45,6 +46,21 @@ export const Home = (): JSX.Element => {
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
   const { toast } = useToast();
+
+  const activeTasks = tasks.filter(task => !task.completed);
+  const completedTasks = tasks.filter(task => task.completed);
+
+  useEffect(() => {
+    if (!scribblesLoading && scribbles.length > 0) {
+      setScribblesOpen(true);
+    }
+  }, [scribbles.length, scribblesLoading]);
+
+  useEffect(() => {
+    if (!tasksLoading && activeTasks.length > 0) {
+      setTasksOpen(true);
+    }
+  }, [activeTasks.length, tasksLoading]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -153,7 +169,7 @@ export const Home = (): JSX.Element => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-2 space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
         <p className="text-muted-foreground">All your tasks and scribbles await</p>
@@ -211,7 +227,7 @@ export const Home = (): JSX.Element => {
           >
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-semibold">Tasks</h2>
-              <span className="text-sm text-muted-foreground">({tasks.length})</span>
+              <span className="text-sm text-muted-foreground">({activeTasks.length})</span>
             </div>
             <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", tasksOpen && "rotate-180")} />
           </Button>
@@ -219,24 +235,49 @@ export const Home = (): JSX.Element => {
         <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
           {tasksLoading ? (
             <div className="text-center py-8 text-muted-foreground">Loading tasks...</div>
-          ) : tasks.length === 0 ? (
+          ) : activeTasks.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              No tasks yet. Click the + button to create one!
+              No active tasks. Click the + button to create one!
             </div>
           ) : (
             <div className="grid gap-3">
-              {tasks.slice(0, 5).map((task, index) => (
+              {activeTasks.slice(0, 5).map((task, index) => (
                 <TaskCard key={task.id} task={task} index={index} />
               ))}
-              {tasks.length > 5 && (
+              {activeTasks.length > 5 && (
                 <p className="text-center text-sm text-muted-foreground">
-                  And {tasks.length - 5} more...
+                  And {activeTasks.length - 5} more...
                 </p>
               )}
             </div>
           )}
         </CollapsibleContent>
       </Collapsible>
+
+      {completedTasks.length > 0 && (
+        <Collapsible open={doneOpen} onOpenChange={setDoneOpen}>
+          <CollapsibleTrigger asChild>
+            <Button 
+              variant="ghost" 
+              className="w-full justify-between p-4 h-auto"
+              data-testid="button-toggle-done"
+            >
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-semibold">Done</h2>
+                <span className="text-sm text-muted-foreground">({completedTasks.length})</span>
+              </div>
+              <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", doneOpen && "rotate-180")} />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
+            <div className="grid gap-3">
+              {completedTasks.map((task, index) => (
+                <TaskCard key={task.id} task={task} index={index} />
+              ))}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
 
       <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-20">
         <AnimatePresence>
