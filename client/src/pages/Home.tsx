@@ -262,35 +262,35 @@ export const Home = (): JSX.Element => {
               )}
             </div>
           )}
+
+          {completedTasks.length > 0 && (
+            <Collapsible open={doneOpen} onOpenChange={setDoneOpen} className="mt-4">
+              <CollapsibleTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-between p-3 h-auto"
+                  data-testid="button-toggle-done"
+                >
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base font-medium">Done</h3>
+                    <span className="text-sm text-muted-foreground">({completedTasks.length})</span>
+                  </div>
+                  <ChevronDownIcon className={cn("h-4 w-4 transition-transform duration-300", doneOpen && "rotate-180")} />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-3 mt-3">
+                <div className="grid gap-3">
+                  <AnimatePresence mode="popLayout">
+                    {completedTasks.map((task, index) => (
+                      <TaskCard key={task.id} task={task} index={index} />
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
         </CollapsibleContent>
       </Collapsible>
-
-      {completedTasks.length > 0 && (
-        <Collapsible open={doneOpen} onOpenChange={setDoneOpen}>
-          <CollapsibleTrigger asChild>
-            <Button 
-              variant="ghost" 
-              className="w-full justify-between p-4 h-auto"
-              data-testid="button-toggle-done"
-            >
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-semibold">Done</h2>
-                <span className="text-sm text-muted-foreground">({completedTasks.length})</span>
-              </div>
-              <ChevronDownIcon className={cn("h-5 w-5 transition-transform duration-300", doneOpen && "rotate-180")} />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="space-y-4 mt-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2">
-            <div className="grid gap-3">
-              <AnimatePresence mode="popLayout">
-                {completedTasks.map((task, index) => (
-                  <TaskCard key={task.id} task={task} index={index} />
-                ))}
-              </AnimatePresence>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      )}
 
       <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-20">
         <AnimatePresence>
