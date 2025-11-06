@@ -61,139 +61,169 @@ export function Calendar() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
+        className="text-center"
       >
         <h1 className="text-3xl font-semibold mb-2">Calendar</h1>
         <p className="text-muted-foreground">View and manage your tasks by date</p>
       </motion.div>
 
-      <div className="grid lg:grid-cols-[1fr,400px] gap-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-        >
-          <Card className="overflow-hidden">
-            <CardContent className="p-6">
-              <div className="mb-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                  <CalendarIcon className="h-5 w-5 text-primary" />
-                  {format(currentMonth, "MMMM yyyy")}
-                </h2>
-              </div>
-              
-              <style>{`
-                .has-tasks-dot::after {
-                  content: '';
-                  position: absolute;
-                  bottom: 4px;
-                  left: 50%;
-                  transform: translateX(-50%);
-                  width: 4px;
-                  height: 4px;
-                  border-radius: 50%;
-                  background: hsl(var(--primary));
-                }
-                .rdp {
-                  width: 100%;
-                }
-                .rdp-months {
-                  width: 100%;
-                }
-                .rdp-month {
-                  width: 100%;
-                }
-                .rdp-table {
-                  width: 100%;
-                  max-width: 100%;
-                }
-                .rdp-head_cell,
-                .rdp-cell {
-                  width: 14.28%;
-                  padding: 0.75rem 0;
-                }
-                .rdp-day {
-                  border-radius: 0.75rem;
-                }
-              `}</style>
-              
-              <CalendarComponent
-                mode="single"
-                selected={selectedDate}
-                onSelect={(date) => date && setSelectedDate(date)}
-                month={currentMonth}
-                onMonthChange={setCurrentMonth}
-                modifiers={modifiers}
-                modifiersClassNames={modifiersClassNames}
-                className="w-full"
-                data-testid="calendar-component"
-              />
-            </CardContent>
-          </Card>
-        </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="w-full"
+      >
+        <Card className="overflow-hidden border-0 shadow-lg">
+          <CardContent className="p-8">
+            <div className="mb-8 text-center">
+              <h2 className="text-2xl font-semibold flex items-center justify-center gap-2">
+                <CalendarIcon className="h-6 w-6 text-[#4285f4]" />
+                {format(currentMonth, "MMMM yyyy")}
+              </h2>
+            </div>
+            
+            <style>{`
+              .has-tasks-dot::after {
+                content: '';
+                position: absolute;
+                bottom: 6px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: #4285f4;
+              }
+              .rdp {
+                width: 100%;
+                --rdp-cell-size: 60px;
+                --rdp-accent-color: #4285f4;
+              }
+              .rdp-months {
+                width: 100%;
+                justify-content: center;
+              }
+              .rdp-month {
+                width: 100%;
+                max-width: 500px;
+                margin: 0 auto;
+              }
+              .rdp-table {
+                width: 100%;
+                max-width: 100%;
+              }
+              .rdp-head_cell {
+                font-weight: 600;
+                color: hsl(var(--muted-foreground));
+                font-size: 0.875rem;
+                padding: 0.5rem;
+              }
+              .rdp-cell {
+                padding: 0.25rem;
+              }
+              .rdp-day {
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                font-size: 0.9375rem;
+                transition: all 0.2s ease;
+              }
+              .rdp-day:hover:not(.rdp-day_selected) {
+                background-color: hsl(var(--muted));
+              }
+              .rdp-day_selected {
+                background-color: #4285f4 !important;
+                color: white !important;
+                font-weight: 600;
+              }
+              .rdp-day_today:not(.rdp-day_selected) {
+                font-weight: 600;
+                color: #4285f4;
+              }
+            `}</style>
+            
+            <CalendarComponent
+              mode="single"
+              selected={selectedDate}
+              onSelect={(date) => date && setSelectedDate(date)}
+              month={currentMonth}
+              onMonthChange={setCurrentMonth}
+              modifiers={modifiers}
+              modifiersClassNames={modifiersClassNames}
+              className="w-full"
+              data-testid="calendar-component"
+            />
+          </CardContent>
+        </Card>
+      </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          className="space-y-4"
-        >
-          <Card>
-            <CardContent className="p-6">
-              <div className="mb-4">
-                <h3 className="font-semibold text-lg">
-                  {isToday(selectedDate) ? "Today" : format(selectedDate, "MMMM d, yyyy")}
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {tasksForSelectedDate.length} {tasksForSelectedDate.length === 1 ? "task" : "tasks"}
-                </p>
-              </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.2 }}
+        className="w-full"
+      >
+        <Card className="border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="mb-6 text-center">
+              <h3 className="text-xl font-semibold">
+                {isToday(selectedDate) ? "Today" : format(selectedDate, "MMMM d, yyyy")}
+              </h3>
+              <p className="text-sm text-muted-foreground mt-2">
+                {tasksForSelectedDate.length} {tasksForSelectedDate.length === 1 ? "task" : "tasks"}
+              </p>
+            </div>
 
-              {tasksForSelectedDate.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-sm">No tasks scheduled</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {tasksForSelectedDate.map((task) => (
-                    <div
-                      key={task.id}
-                      className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
-                      data-testid={`task-${task.id}`}
-                    >
-                      <Checkbox
-                        checked={task.completed}
-                        onCheckedChange={(checked) =>
-                          handleTaskComplete(task.id, checked as boolean)
-                        }
-                        data-testid={`checkbox-task-${task.id}`}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className={`font-medium ${
-                            task.completed ? "line-through text-muted-foreground" : ""
-                          }`}
-                        >
-                          {task.title}
+            {tasksForSelectedDate.length === 0 ? (
+              <div className="text-center py-16 text-muted-foreground">
+                <CalendarIcon className="h-12 w-12 mx-auto mb-4 opacity-30" />
+                <p className="text-sm">No tasks scheduled for this day</p>
+              </div>
+            ) : (
+              <div className="space-y-3 max-w-2xl mx-auto">
+                {tasksForSelectedDate.map((task) => (
+                  <motion.div
+                    key={task.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-start gap-4 p-4 bg-card border rounded-xl hover:shadow-md transition-all"
+                    data-testid={`task-${task.id}`}
+                  >
+                    <Checkbox
+                      checked={task.completed}
+                      onCheckedChange={(checked) =>
+                        handleTaskComplete(task.id, checked as boolean)
+                      }
+                      data-testid={`checkbox-task-${task.id}`}
+                      className="mt-1"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p
+                        className={`font-medium text-base ${
+                          task.completed ? "line-through text-muted-foreground" : ""
+                        }`}
+                      >
+                        {task.title}
+                      </p>
+                      {task.description && (
+                        <p className="text-sm text-muted-foreground mt-1.5 line-clamp-2">
+                          {task.description}
                         </p>
-                        {task.description && (
-                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                            {task.description}
-                          </p>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   );
 }
