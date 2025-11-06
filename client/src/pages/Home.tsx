@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { PlusIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { ScribbleCard } from "@/components/ScribbleCard";
+import { ScribbleDialog } from "@/components/ScribbleDialog";
+import { TaskDialog } from "@/components/TaskDialog";
+import { useScribbles, useTasks } from "@/lib/api";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import type { Task } from "@shared/schema";
+
+export const Home = (): JSX.Element => {
+  const [showNewScribbleDialog, setShowNewScribbleDialog] = useState(false);
+  const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
+  const [scribblesOpen, setScribblesOpen] = useState(true);
+  const [tasksOpen, setTasksOpen] = useState(true);
+  
+  const { data: scribbles = [], isLoading: scribblesLoading } = useScribbles();
+  const { data: tasks = [], isLoading: tasksLoading } = useTasks();
+
+  const TaskCard = ({ task }: { task: Task }) => (
+    <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer bg-card">
+      <div className="flex items-start gap-3">
+        <Checkbox 
+          checked={task.completed} 
+          className="mt-1"
+          data-testid={`checkbox-task-${task.id}`}
+        />
+        <div className="flex-1">
+          <h3 className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
+            {task.title}
+          </h3>
+          {task.description && (
+            <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
+          )}
+          {task.dueDate && (
+            <p className="text-xs text-muted-foreground mt-2">
+              Due: {new Date(task.dueDate).toLocaleDateString()}
+            </p>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-semibold mb-2">Home</h1>
+        <p className="text-muted-foreground">Your scribbles and tasks at a glance</p>
+      </div>
+
+      <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
+        <CollapsibleTrigger asChild>
+          <Button 
+            variant="ghost" 
+            className="w-full justify-between p-4 h-auto hover:bg-secondary"
+            data-testid="button-toggle-scribbles"
+          >
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-semibold">Scribbles</h2>
+              <span className="text-sm text-muted-foreground">({scribbles.length})</span>
+            </div>
+            {scribblesOpen ? <ChevronUpIcon className="h-5 w-5" /> : <ChevronDownIcon className="h-5 w-5" />}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="space-y-4 mt-4">
+          {scribblesLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Loading scribbles...</div>
+          ) : scribbles.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No scribbles yet. Click the + button to create one!
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {scribbles.slice(0, 5).map((scribble) => (
+                <ScribbleCard key={scribble.id} scribble={scribble} />
+              ))}
+              {scribbles.length > 5 && (
+                <p className="text-center text-sm text-muted-foreground">
+                  And {scribbles.length - 5} more...
+                </p>
+              )}
+            </div>
+          )}
+        </CollapsibleContent>
+      </Collapsible>
+
+      <Collapsible open={tasksOpen} onOpenChange={setTasksOpen}>
+        <CollapsibleTrigger asChild>
+          <Button 
+            variant="ghost" 
+            className="w-full justify-between p-4 h-auto hover:bg-secondary"
+            data-testid="button-toggle-tasks"
+          >
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-semibold">Tasks</h2>
+              <span className="text-sm text-muted-foreground">({tasks.length})</span>
+            </div>
+            {tasksOpen ? <ChevronUpIcon className="h-5 w-5" /> : <ChevronDownIcon className="h-5 w-5" />}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="space-y-4 mt-4">
+          {tasksLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Loading tasks...</div>
+          ) : tasks.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No tasks yet. Click the + button to create one!
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {tasks.slice(0, 5).map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
+              {tasks.length > 5 && (
+                <p className="text-center text-sm text-muted-foreground">
+                  And {tasks.length - 5} more...
+                </p>
+              )}
+            </div>
+          )}
+        </CollapsibleContent>
+      </Collapsible>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            className="fixed bottom-20 right-6 md:bottom-8 md:right-8 h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+            size="icon"
+            data-testid="button-add-menu"
+          >
+            <PlusIcon className="h-6 w-6" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuItem 
+            onClick={() => setShowNewScribbleDialog(true)}
+            data-testid="menu-item-new-scribble"
+          >
+            <PlusIcon className="mr-2 h-4 w-4" />
+            New Scribble
+          </DropdownMenuItem>
+          <DropdownMenuItem 
+            onClick={() => setShowNewTaskDialog(true)}
+            data-testid="menu-item-new-task"
+          >
+            <PlusIcon className="mr-2 h-4 w-4" />
+            New Task
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <ScribbleDialog open={showNewScribbleDialog} onOpenChange={setShowNewScribbleDialog} />
+      <TaskDialog open={showNewTaskDialog} onOpenChange={setShowNewTaskDialog} />
+    </div>
+  );
+};

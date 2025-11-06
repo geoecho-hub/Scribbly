@@ -104,24 +104,23 @@ export function useGenerateSummary() {
   });
 }
 
-export function useTasks(scribbleId: string) {
+export function useTasks() {
   return useQuery<Task[]>({
-    queryKey: ["tasks", scribbleId],
-    queryFn: () => fetchJSON(`${API_BASE}/scribbles/${scribbleId}/tasks`),
-    enabled: !!scribbleId,
+    queryKey: ["tasks"],
+    queryFn: () => fetchJSON(`${API_BASE}/tasks`),
   });
 }
 
 export function useCreateTask() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ scribbleId, data }: { scribbleId: string; data: Omit<InsertTask, "scribbleId"> }) =>
-      fetchJSON<Task>(`${API_BASE}/scribbles/${scribbleId}/tasks`, {
+    mutationFn: (data: InsertTask) =>
+      fetchJSON<Task>(`${API_BASE}/tasks`, {
         method: "POST",
         body: JSON.stringify(data),
       }),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", variables.scribbleId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
   });
 }
@@ -134,8 +133,8 @@ export function useUpdateTask() {
         method: "PATCH",
         body: JSON.stringify(data),
       }),
-    onSuccess: (updatedTask) => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", updatedTask.scribbleId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
   });
 }
@@ -143,12 +142,45 @@ export function useUpdateTask() {
 export function useDeleteTask() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, scribbleId }: { id: string; scribbleId: string }) =>
+    mutationFn: (id: string) =>
       fetchJSON<void>(`${API_BASE}/tasks/${id}`, {
         method: "DELETE",
       }),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", variables.scribbleId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
+  });
+}
+
+export function useSuggestTasks() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (scribbleId: string) =>
+      fetchJSON(`${API_BASE}/scribbles/${scribbleId}/suggest-tasks`, {
+        method: "POST",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["scribbles"] });
+    },
+  });
+}
+
+export function useAcceptSuggestion() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ suggestionId, taskData }: { suggestionId: string; taskData: InsertTask }) => {
+      await fetchJSON(`${API_BASE}/suggested-tasks/${suggestionId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ accepted: true }),
+      });
+      return fetchJSON(`${API_BASE}/tasks`, {
+        method: "POST",
+        body: JSON.stringify(taskData),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["scribbles"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
   });
 }

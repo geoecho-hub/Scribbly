@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -16,12 +17,13 @@ import { cn } from "@/lib/utils";
 interface TaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  scribbleId: string;
+  scribbleId?: string;
   task?: Task;
 }
 
 export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogProps) {
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState<Date | undefined>();
   const [favorite, setFavorite] = useState(false);
   const { toast } = useToast();
@@ -32,6 +34,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   useEffect(() => {
     if (open) {
       setTitle(task?.title || "");
+      setDescription(task?.description || "");
       setDueDate(task?.dueDate ? new Date(task.dueDate) : undefined);
       setFavorite(task?.favorite || false);
     }
@@ -44,16 +47,19 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       if (task) {
         await updateMutation.mutateAsync({
           id: task.id,
-          data: { title, dueDate, favorite },
+          data: { title, description, dueDate, favorite },
         });
         toast({
           title: "Success",
           description: "Task updated successfully",
         });
       } else {
-        await createMutation.mutateAsync({
-          scribbleId,
-          data: { title, dueDate, favorite },
+        await createMutation.mutateAsync({ 
+          title, 
+          description, 
+          dueDate, 
+          favorite,
+          completed: false,
         });
         toast({
           title: "Success",
@@ -62,6 +68,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       }
       onOpenChange(false);
       setTitle("");
+      setDescription("");
       setDueDate(undefined);
       setFavorite(false);
     } catch (error: any) {
@@ -89,6 +96,18 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter task..."
                 required
+                data-testid="input-task-title"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="task-description">Description</Label>
+              <Textarea
+                id="task-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Add details..."
+                rows={3}
+                data-testid="input-task-description"
               />
             </div>
             <div className="grid gap-2">
