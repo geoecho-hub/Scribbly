@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const Home = (): JSX.Element => {
   const [showNewScribbleDialog, setShowNewScribbleDialog] = useState(false);
@@ -93,15 +94,20 @@ export const Home = (): JSX.Element => {
     }
   };
 
-  const TaskCard = ({ task }: { task: Task }) => (
-    <Card className="p-4 hover:shadow-md transition-shadow">
-      <div className="flex items-start gap-3">
-        <Checkbox 
-          checked={task.completed} 
-          onCheckedChange={(checked) => handleTaskToggle(task, checked as boolean)}
-          className="mt-1"
-          data-testid={`checkbox-task-${task.id}`}
-        />
+  const TaskCard = ({ task, index }: { task: Task; index?: number }) => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: (index || 0) * 0.05 }}
+    >
+      <Card className="p-4 hover:shadow-md transition-shadow">
+        <div className="flex items-start gap-3">
+          <Checkbox 
+            checked={task.completed} 
+            onCheckedChange={(checked) => handleTaskToggle(task, checked as boolean)}
+            className="mt-1"
+            data-testid={`checkbox-task-${task.id}`}
+          />
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <h3 className={`font-medium ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
@@ -142,6 +148,7 @@ export const Home = (): JSX.Element => {
         </DropdownMenu>
       </div>
     </Card>
+    </motion.div>
   );
 
   return (
@@ -174,8 +181,15 @@ export const Home = (): JSX.Element => {
             </div>
           ) : (
             <div className="grid gap-4">
-              {scribbles.slice(0, 5).map((scribble) => (
-                <ScribbleCard key={scribble.id} scribble={scribble} />
+              {scribbles.slice(0, 5).map((scribble, index) => (
+                <motion.div
+                  key={scribble.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                >
+                  <ScribbleCard scribble={scribble} />
+                </motion.div>
               ))}
               {scribbles.length > 5 && (
                 <p className="text-center text-sm text-muted-foreground">
@@ -210,8 +224,8 @@ export const Home = (): JSX.Element => {
             </div>
           ) : (
             <div className="grid gap-3">
-              {tasks.slice(0, 5).map((task) => (
-                <TaskCard key={task.id} task={task} />
+              {tasks.slice(0, 5).map((task, index) => (
+                <TaskCard key={task.id} task={task} index={index} />
               ))}
               {tasks.length > 5 && (
                 <p className="text-center text-sm text-muted-foreground">
@@ -224,32 +238,48 @@ export const Home = (): JSX.Element => {
       </Collapsible>
 
       <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3">
-        {fabExpanded && (
-          <>
-            <Button
-              onClick={() => {
-                setShowNewScribbleDialog(true);
-                setFabExpanded(false);
-              }}
-              className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg animate-in slide-in-from-right-5 duration-200"
-              data-testid="button-new-scribble"
-            >
-              <PenLineIcon className="mr-2 h-4 w-4" />
-              Scribble
-            </Button>
-            <Button
-              onClick={() => {
-                setShowNewTaskDialog(true);
-                setFabExpanded(false);
-              }}
-              className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg animate-in slide-in-from-right-5 duration-200"
-              data-testid="button-new-task"
-            >
-              <CheckSquareIcon className="mr-2 h-4 w-4" />
-              Task
-            </Button>
-          </>
-        )}
+        <AnimatePresence>
+          {fabExpanded && (
+            <>
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 50 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Button
+                  onClick={() => {
+                    setShowNewScribbleDialog(true);
+                    setFabExpanded(false);
+                  }}
+                  className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+                  data-testid="button-new-scribble"
+                >
+                  <PenLineIcon className="mr-2 h-4 w-4" />
+                  Scribble
+                </Button>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 50 }}
+                transition={{ duration: 0.2, delay: 0.05 }}
+              >
+                <Button
+                  onClick={() => {
+                    setShowNewTaskDialog(true);
+                    setFabExpanded(false);
+                  }}
+                  className="h-12 px-4 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+                  data-testid="button-new-task"
+                >
+                  <CheckSquareIcon className="mr-2 h-4 w-4" />
+                  Task
+                </Button>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
         <Button
           onClick={() => setFabExpanded(!fabExpanded)}
           className="h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg transition-transform"

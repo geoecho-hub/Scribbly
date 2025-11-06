@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { MoreVerticalIcon } from "lucide-react";
+import { motion } from "framer-motion";
 
 export function Tasks() {
   const { data: allTasks = [] } = useTasks();
@@ -78,66 +79,102 @@ export function Tasks() {
       </div>
 
       {importantTasks.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertCircleIcon className="h-5 w-5 text-orange-500" />
-              Important
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {importantTasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                onComplete={handleTaskComplete}
-                onEdit={() => setEditingTask(task)}
-                onDelete={() => setDeleteTaskId(task.id)}
-              />
-            ))}
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <AlertCircleIcon className="h-5 w-5 text-orange-500" />
+                Important
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {importantTasks.map((task, index) => (
+                <motion.div
+                  key={task.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.2, delay: index * 0.05 }}
+                >
+                  <TaskItem
+                    task={task}
+                    onComplete={handleTaskComplete}
+                    onEdit={() => setEditingTask(task)}
+                    onDelete={() => setDeleteTaskId(task.id)}
+                  />
+                </motion.div>
+              ))}
+            </CardContent>
+          </Card>
+        </motion.div>
       )}
 
       {upcomingTasks.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarIcon className="h-5 w-5 text-[#4285f4]" />
-              Upcoming
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {upcomingTasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                onComplete={handleTaskComplete}
-                onEdit={() => setEditingTask(task)}
-                onDelete={() => setDeleteTaskId(task.id)}
-              />
-            ))}
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CalendarIcon className="h-5 w-5 text-[#4285f4]" />
+                Upcoming
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {upcomingTasks.map((task, index) => (
+                <motion.div
+                  key={task.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.2, delay: index * 0.05 }}
+                >
+                  <TaskItem
+                    task={task}
+                    onComplete={handleTaskComplete}
+                    onEdit={() => setEditingTask(task)}
+                    onDelete={() => setDeleteTaskId(task.id)}
+                  />
+                </motion.div>
+              ))}
+            </CardContent>
+          </Card>
+        </motion.div>
       )}
 
       {completedTasks.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Completed</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {completedTasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                onComplete={handleTaskComplete}
-                onEdit={() => setEditingTask(task)}
-                onDelete={() => setDeleteTaskId(task.id)}
-              />
-            ))}
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle>Completed</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {completedTasks.map((task, index) => (
+                <motion.div
+                  key={task.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.2, delay: index * 0.05 }}
+                >
+                  <TaskItem
+                    task={task}
+                    onComplete={handleTaskComplete}
+                    onEdit={() => setEditingTask(task)}
+                    onDelete={() => setDeleteTaskId(task.id)}
+                  />
+                </motion.div>
+              ))}
+            </CardContent>
+          </Card>
+        </motion.div>
       )}
 
       {allTasks.length === 0 && (
