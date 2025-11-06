@@ -101,9 +101,9 @@ export function Onboarding() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-card/40 backdrop-blur-xl border-white/10 overflow-hidden">
+      <Card className="w-full max-w-md h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 overflow-hidden">
         <div
-          className="p-8 md:p-12"
+          className="p-8 md:p-12 h-full flex flex-col"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -117,12 +117,19 @@ export function Onboarding() {
               animate="center"
               exit="exit"
               transition={{
-                x: { type: "spring", stiffness: 300, damping: 30 },
-                opacity: { duration: 0.2 },
+                x: { type: "spring", stiffness: 260, damping: 20 },
+                opacity: { duration: 0.3 },
               }}
-              className="space-y-8"
+              className="flex flex-col h-full"
             >
-              <div className="aspect-square w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden mb-2">
+              <div className="space-y-3 text-left">
+                <h1 className="text-3xl font-bold">{currentData.title}</h1>
+                <p className="text-muted-foreground text-base leading-relaxed">
+                  {currentData.description}
+                </p>
+              </div>
+
+              <div className="aspect-square w-full rounded-2xl bg-muted/30 flex items-center justify-center overflow-hidden mt-6">
                 <div className="w-full h-full bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
                     <p className="text-sm">{currentData.image}</p>
@@ -131,68 +138,65 @@ export function Onboarding() {
                 </div>
               </div>
 
-              <div className="space-y-4 text-left mb-8">
-                <h1 className="text-3xl font-bold">{currentData.title}</h1>
-                <p className="text-muted-foreground text-base leading-relaxed">
-                  {currentData.description}
-                </p>
-              </div>
+              <div className="flex-1" />
 
-              <div className="flex justify-center gap-2 mb-8">
-                {onboardingScreens.map((_, index) => (
-                  <div
-                    key={index}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      index === currentScreen
-                        ? "w-8 bg-primary"
-                        : "w-2 bg-muted"
-                    }`}
-                  />
-                ))}
-              </div>
+              <div className="space-y-6">
+                <div className="flex justify-center gap-2">
+                  {onboardingScreens.map((_, index) => (
+                    <div
+                      key={index}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        index === currentScreen
+                          ? "w-8 bg-primary"
+                          : "w-2 bg-muted"
+                      }`}
+                    />
+                  ))}
+                </div>
 
-              <div className="space-y-3">
-                <Button
-                  onClick={isLastScreen ? handleGetStarted : handleNext}
-                  className="w-full h-12 bg-primary hover:bg-primary/90 text-base font-medium"
-                  data-testid="button-get-started"
-                >
-                  {isLastScreen ? "Get Started" : "Next"}
-                </Button>
-                <Button
-                  onClick={handleLogin}
-                  variant="ghost"
-                  className="w-full h-12 text-base"
-                  data-testid="button-login"
-                >
-                  I already have an account
-                </Button>
-              </div>
-
-              {currentScreen > 0 && (
-                <div className="flex justify-between pt-4">
+                <div className="space-y-3">
                   <Button
-                    onClick={handlePrevious}
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10"
-                    data-testid="button-previous"
+                    onClick={isLastScreen ? handleGetStarted : handleNext}
+                    className="w-full h-12 bg-primary hover:bg-primary/90 text-base font-medium"
+                    data-testid="button-get-started"
                   >
-                    <ChevronLeftIcon className="h-6 w-6" />
+                    {isLastScreen ? "Get Started" : "Next"}
                   </Button>
-                  {!isLastScreen && (
+                  <Button
+                    onClick={handleLogin}
+                    variant="ghost"
+                    className="w-full h-12 text-base"
+                    data-testid="button-login"
+                  >
+                    I already have an account
+                  </Button>
+                </div>
+
+                {currentScreen > 0 && (
+                  <div className="flex justify-between pt-4">
                     <Button
-                      onClick={handleNext}
+                      onClick={handlePrevious}
                       variant="ghost"
                       size="icon"
                       className="h-10 w-10"
-                      data-testid="button-next"
+                      data-testid="button-previous"
                     >
-                      <ChevronRightIcon className="h-6 w-6" />
+                      <ChevronLeftIcon className="h-6 w-6" />
                     </Button>
-                  )}
-                </div>
-              )}
+                    {!isLastScreen && (
+                      <Button
+                        onClick={handleNext}
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10"
+                        data-testid="button-next"
+                      >
+                        <ChevronRightIcon className="h-6 w-6" />
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>

@@ -2,11 +2,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { EyeIcon, EyeOffIcon, CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 const passwordRequirements = [
   { label: "At least 8 characters", check: (pwd: string) => pwd.length >= 8 },
@@ -16,6 +17,7 @@ const passwordRequirements = [
 
 export function SignUp() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(0);
   const [name, setName] = useState("");
@@ -24,6 +26,7 @@ export function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [resendCounter, setResendCounter] = useState(60);
   const [canResend, setCanResend] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const steps = [
     {
@@ -66,10 +69,43 @@ export function SignUp() {
     }
   }, [currentStep, canResend]);
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep === 0 && !name.trim()) return;
     if (currentStep === 1 && !email.trim()) return;
-    if (currentStep === 2 && !isPasswordValid()) return;
+    if (currentStep === 2) {
+      if (!isPasswordValid()) return;
+      
+      setIsSubmitting(true);
+      try {
+        const response = await apiRequest("POST", "/api/auth/signup", {
+          username: name,
+          email,
+          password,
+        });
+        
+        if (response.ok) {
+          localStorage.setItem("username", name);
+          setDirection(1);
+          setCurrentStep(3);
+        } else {
+          const data = await response.json();
+          toast({
+            title: "Error",
+            description: data.message || "Failed to create account",
+            variant: "destructive",
+          });
+        }
+      } catch (error: any) {
+        toast({
+          title: "Error",
+          description: error.message || "Something went wrong",
+          variant: "destructive",
+        });
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     setDirection(1);
     setCurrentStep(currentStep + 1);
@@ -109,16 +145,19 @@ export function SignUp() {
     enter: (direction: number) => ({
       x: direction > 0 ? 1000 : -1000,
       opacity: 0,
+      scale: 0.9,
     }),
     center: {
       zIndex: 1,
       x: 0,
       opacity: 1,
+      scale: 1,
     },
     exit: (direction: number) => ({
       zIndex: 0,
       x: direction < 0 ? 1000 : -1000,
       opacity: 0,
+      scale: 0.9,
     }),
   };
 
@@ -132,7 +171,7 @@ export function SignUp() {
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        <Card className="p-8 md:p-12 bg-card/40 backdrop-blur-xl border-white/10">
+        <Card className="p-8 md:p-12 h-[600px] md:h-[700px] bg-card/40 backdrop-blur-xl border-white/10 flex flex-col">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={currentStep}
@@ -142,10 +181,11 @@ export function SignUp() {
               animate="center"
               exit="exit"
               transition={{
-                x: { type: "spring", stiffness: 300, damping: 30 },
-                opacity: { duration: 0.2 },
+                x: { type: "spring", stiffness: 260, damping: 20 },
+                opacity: { duration: 0.3 },
+                scale: { duration: 0.3 },
               }}
-              className="space-y-6"
+              className="flex flex-col h-full"
             >
               <div className="space-y-2 text-left">
                 <h1 className="text-3xl font-bold">{currentStepData.title}</h1>
@@ -162,6 +202,8 @@ export function SignUp() {
                   </div>
                 </div>
               </div>
+
+              <div className="flex-1" />
 
               <div className="space-y-4">
                 {currentStep === 0 && (
@@ -292,24 +334,26 @@ export function SignUp() {
                 )}
 
                 {currentStep < 3 && (
-                  <div className="space-y-3 pt-4">
+                  <div className="space-y-3">
                     <Button
                       onClick={handleNext}
                       disabled={
                         (currentStep === 0 && !name.trim()) ||
                         (currentStep === 1 && !email.trim()) ||
-                        (currentStep === 2 && !isPasswordValid())
+                        (currentStep === 2 && !isPasswordValid()) ||
+                        isSubmitting
                       }
                       className="w-full h-12 bg-primary hover:bg-primary/90"
                       data-testid="button-next"
                     >
-                      Continue
+                      {isSubmitting ? "Creating account..." : "Continue"}
                     </Button>
                     {currentStep > 0 && (
                       <Button
                         onClick={handlePrevious}
                         variant="ghost"
                         className="w-full h-12"
+                        disabled={isSubmitting}
                         data-testid="button-back"
                       >
                         Back
