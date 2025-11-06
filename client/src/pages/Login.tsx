@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { EyeIcon, EyeOffIcon, Mail, ArrowLeft } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Mail, ChevronLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
@@ -93,11 +93,10 @@ export function Login() {
             {/* Back button */}
             <button
               onClick={() => setLoginStep(0)}
-              className="mb-10 text-muted-foreground hover:text-foreground flex items-center gap-2"
+              className="mb-10 text-muted-foreground hover:text-foreground"
               data-testid="button-back"
             >
-              <ArrowLeft className="h-5 w-5" />
-              Back
+              <ChevronLeft className="h-6 w-6" />
             </button>
 
             {/* Illustration */}
@@ -170,11 +169,10 @@ export function Login() {
             {/* Back button */}
             <button
               onClick={() => setLoginStep(1)}
-              className="mb-10 text-muted-foreground hover:text-foreground flex items-center gap-2"
+              className="mb-10 text-muted-foreground hover:text-foreground"
               data-testid="button-back"
             >
-              <ArrowLeft className="h-5 w-5" />
-              Back
+              <ChevronLeft className="h-6 w-6" />
             </button>
 
             {/* Illustration */}
