@@ -7,6 +7,7 @@ import {
   type Task,
   type InsertTask,
   type UpdateTask,
+  type ScribbleWithTasks,
   users,
   scribbles,
   tasks,
@@ -27,7 +28,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  getScribbles(): Promise<Scribble[]>;
+  getScribbles(): Promise<ScribbleWithTasks[]>;
   getScribble(id: string): Promise<Scribble | undefined>;
   createScribble(scribble: InsertScribble): Promise<Scribble>;
   updateScribble(id: string, scribble: UpdateScribble): Promise<Scribble | undefined>;
@@ -56,8 +57,15 @@ export class DBStorage implements IStorage {
     return user;
   }
 
-  async getScribbles(): Promise<Scribble[]> {
-    return db.select().from(scribbles).orderBy(desc(scribbles.createdAt));
+  async getScribbles(): Promise<ScribbleWithTasks[]> {
+    const allScribbles = await db.select().from(scribbles).orderBy(desc(scribbles.createdAt));
+    const result = await Promise.all(
+      allScribbles.map(async (scribble) => {
+        const scribbleTasks = await db.select().from(tasks).where(eq(tasks.scribbleId, scribble.id));
+        return { ...scribble, tasks: scribbleTasks };
+      })
+    );
+    return result;
   }
 
   async getScribble(id: string): Promise<Scribble | undefined> {

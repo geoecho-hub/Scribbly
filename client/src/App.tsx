@@ -1,20 +1,99 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Link, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-
 import { Scribbles } from "@/pages/Scribbles";
+import { Tasks } from "@/pages/Tasks";
+import { AI } from "@/pages/AI";
+import { Settings } from "@/pages/Settings";
+import { Edit2Icon, CheckSquareIcon, SparklesIcon, SettingsIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const navigation = [
+  { name: "Scribbles", path: "/", icon: Edit2Icon },
+  { name: "Tasks", path: "/tasks", icon: CheckSquareIcon },
+  { name: "AI", path: "/ai", icon: SparklesIcon },
+  { name: "Settings", path: "/settings", icon: SettingsIcon },
+];
+
+function Layout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+
+  return (
+    <div className="min-h-screen bg-white">
+      <header className="border-b border-gray-200 bg-white sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-2">
+              <img src="/figmaAssets/vector.svg" alt="Logo" className="h-6 w-6" />
+              <h1 className="text-2xl font-bold text-[#111111]">Scribbly</h1>
+            </div>
+            <nav className="hidden md:flex gap-1">
+              {navigation.map((item) => {
+                const Icon = item.icon;
+                const isActive = location === item.path;
+                return (
+                  <Link key={item.path} href={item.path}>
+                    <span
+                      className={cn(
+                        "flex items-center gap-2 px-4 py-2 rounded-lg transition-colors cursor-pointer",
+                        isActive
+                          ? "bg-[#4285f4] text-white"
+                          : "text-gray-700 hover:bg-gray-100"
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span className="font-medium">{item.name}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8">
+        {children}
+      </main>
+
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10">
+        <div className="flex justify-around items-center h-16">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+            const isActive = location === item.path;
+            return (
+              <Link key={item.path} href={item.path}>
+                <span
+                  className={cn(
+                    "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer",
+                    isActive ? "text-[#4285f4]" : "text-gray-600"
+                  )}
+                >
+                  <Icon className={cn("h-6 w-6", isActive && "stroke-[2.5]")} />
+                  <span className="text-xs font-medium">{item.name}</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
 
 function Router() {
   return (
-    <Switch>
-      {/* Add pages below */}
-      <Route path="/" component={Scribbles} />
-      {/* Fallback to 404 */}
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Scribbles} />
+        <Route path="/tasks" component={Tasks} />
+        <Route path="/ai" component={AI} />
+        <Route path="/settings" component={Settings} />
+        <Route component={() => <div className="text-center py-12">404 Not Found</div>} />
+      </Switch>
+    </Layout>
   );
 }
 

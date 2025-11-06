@@ -67,3 +67,4 @@ export type UpdateScribble = z.infer<typeof updateScribbleSchema>;
 export type Task = typeof tasks.$inferSelect;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 export type UpdateTask = z.infer<typeof updateTaskSchema>;
+export type ScribbleWithTasks = Scribble & { tasks: Task[] };
