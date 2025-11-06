@@ -6,6 +6,8 @@ import {
   updateScribbleSchema,
   insertTaskSchema,
   updateTaskSchema,
+  insertSuggestedTaskSchema,
+  updateSuggestedTaskSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -103,21 +105,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/scribbles/:scribbleId/tasks", async (req, res) => {
+  app.post("/api/scribbles/:id/suggest-tasks", async (req, res) => {
     try {
-      const tasks = await storage.getTasks(req.params.scribbleId);
+      const scribble = await storage.getScribble(req.params.id);
+      if (!scribble) {
+        return res.status(404).json({ message: "Scribble not found" });
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: "You are a helpful assistant that analyzes notes and suggests actionable tasks. Suggest 1-3 specific, actionable tasks based on the content. Return each task on a new line.",
+          },
+          {
+            role: "user",
+            content: `Based on this note, suggest actionable tasks:\n\nTitle: ${scribble.title}\nContent: ${scribble.content}`,
+          },
+        ],
+        temperature: 0.7,
+        max_tokens: 200,
+      });
+
+      const suggestions = (completion.choices[0].message.content || "")
+        .split("\n")
+        .filter((line) => line.trim().length > 0)
+        .map((suggestion) => suggestion.replace(/^[-•*\d.]\s*/, "").trim());
+
+      const createdSuggestions = await Promise.all(
+        suggestions.map((taskSuggestion) =>
+          storage.createSuggestedTask({
+            scribbleId: req.params.id,
+            taskSuggestion,
+            accepted: false,
+          })
+        )
+      );
+
+      res.json(createdSuggestions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to suggest tasks" });
+    }
+  });
+
+  app.get("/api/tasks", async (req, res) => {
+    try {
+      const tasks = await storage.getTasks();
       res.json(tasks);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch tasks" });
     }
   });
 
-  app.post("/api/scribbles/:scribbleId/tasks", async (req, res) => {
+  app.post("/api/tasks", async (req, res) => {
     try {
-      const data = insertTaskSchema.parse({
-        ...req.body,
-        scribbleId: req.params.scribbleId,
-      });
+      const data = insertTaskSchema.parse(req.body);
       const task = await storage.createTask(data);
       res.status(201).json(task);
     } catch (error: any) {
@@ -147,6 +190,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete task" });
+    }
+  });
+
+  app.get("/api/scribbles/:scribbleId/suggested-tasks", async (req, res) => {
+    try {
+      const suggestions = await storage.getSuggestedTasks(req.params.scribbleId);
+      res.json(suggestions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch suggested tasks" });
+    }
+  });
+
+  app.patch("/api/suggested-tasks/:id", async (req, res) => {
+    try {
+      const data = updateSuggestedTaskSchema.parse(req.body);
+      const suggestion = await storage.updateSuggestedTask(req.params.id, data);
+      if (!suggestion) {
+        return res.status(404).json({ message: "Suggested task not found" });
+      }
+      res.json(suggestion);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Invalid data" });
+    }
+  });
+
+  app.delete("/api/suggested-tasks/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteSuggestedTask(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Suggested task not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete suggested task" });
     }
   });
 

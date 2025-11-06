@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { Scribbles } from "@/pages/Scribbles";
 import { Tasks } from "@/pages/Tasks";
 import { AI } from "@/pages/AI";
@@ -25,13 +26,13 @@ function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="border-b border-gray-200 bg-white sticky top-0 z-10">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-background sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
               <img src="/figmaAssets/vector.svg" alt="Logo" className="h-6 w-6" />
-              <h1 className="text-2xl font-bold text-[#111111]">Scribbly</h1>
+              <h1 className="text-2xl font-bold text-foreground">Scribbly</h1>
             </div>
             <nav className="hidden md:flex gap-1">
               {navigation.map((item) => {
@@ -44,7 +45,7 @@ function Layout({ children }: { children: React.ReactNode }) {
                         "flex items-center gap-2 px-4 py-2 rounded-lg transition-colors cursor-pointer",
                         isActive
                           ? "bg-[#4285f4] text-white"
-                          : "text-gray-700 hover:bg-gray-100"
+                          : "text-foreground hover:bg-secondary"
                       )}
                     >
                       <Icon className="h-5 w-5" />
@@ -62,7 +63,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-10">
         <div className="flex justify-around items-center h-16">
           {navigation.map((item) => {
             const Icon = item.icon;
@@ -122,10 +123,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <ThemeProvider defaultTheme="light">
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

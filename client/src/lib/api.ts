@@ -1,5 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Scribble, InsertScribble, UpdateScribble, Task, InsertTask, UpdateTask, ScribbleWithTasks } from "@shared/schema";
+import type { 
+  Scribble, 
+  InsertScribble, 
+  UpdateScribble, 
+  Task, 
+  InsertTask, 
+  UpdateTask,
+  SuggestedTask,
+  ScribbleWithSuggestions 
+} from "@shared/schema";
 
 const API_BASE = "/api";
 
@@ -25,7 +34,7 @@ async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export function useScribbles() {
-  return useQuery<ScribbleWithTasks[]>({
+  return useQuery<ScribbleWithSuggestions[]>({
     queryKey: ["scribbles"],
     queryFn: () => fetchJSON(`${API_BASE}/scribbles`),
   });

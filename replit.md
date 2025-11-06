@@ -2,11 +2,20 @@
 
 ## Overview
 
-Scribbly is a full-stack note-taking application that allows users to create "scribbles" (notes) with associated tasks. The application features AI-powered summarization capabilities using OpenAI integration. Built with a modern React frontend and Express backend, it provides a clean interface for organizing thoughts and tasks with intelligent assistance.
+Scribbly is a full-stack note-taking application with AI-powered features. Users create "scribbles" (quick thoughts/notes) that AI analyzes to suggest actionable tasks. Tasks are independent entities that can be organized, scheduled, and tracked. Features include dark mode, AI summaries, task suggestions, and a calendar view.
+
+## Recent Changes (Nov 6, 2025)
+
+- **Data Model Restructure**: Tasks are now independent from scribbles. Scribbles are quick thoughts that AI analyzes to suggest tasks.
+- **Dark Mode**: Implemented fully functional dark mode with theme provider and localStorage persistence.
+- **Settings**: All settings toggles now functional (dark mode, notifications, AI preferences).
+- **UI Polish**: Hidden scrollbars globally for app-like experience, responsive calendar, modern theming.
+- **AI Task Suggestions**: New feature where AI suggests actionable tasks based on scribble content.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Key requests: App-like experience (no scrollbars), fully functional settings, independent tasks, AI-driven workflow.
 
 ## System Architecture
 
@@ -31,9 +40,10 @@ Preferred communication style: Simple, everyday language.
 - Local React state for UI interactions
 
 **Component Organization**
-- Page components: Scribbles, Tasks, AI, Settings
-- Reusable components: ScribbleCard, ScribbleDialog, TaskDialog
+- Page components: Scribbles, Tasks, AI, Calendar, Settings
+- Reusable components: ScribbleCard, ScribbleDialog, TaskDialog, QuickAddTask, Onboarding, ThemeProvider
 - Full shadcn/ui component library integration (40+ components)
+- Dark mode support via ThemeProvider with localStorage persistence
 
 ### Backend Architecture
 
@@ -68,9 +78,10 @@ Preferred communication style: Simple, everyday language.
 
 **Data Models**
 - **Users**: id, username, password (authentication prepared but not fully implemented)
-- **Scribbles**: id, title, content, aiSummary, timestamps
-- **Tasks**: id, scribbleId (foreign key), title, completed, favorite, dueDate, timestamps
-- Cascade deletion: tasks are deleted when parent scribble is deleted
+- **Scribbles**: id, title, content, aiSummary, timestamps  
+- **Tasks**: id, title, description, completed, favorite, dueDate, timestamps (independent entities)
+- **SuggestedTasks**: id, scribbleId (foreign key), taskSuggestion, accepted, timestamps
+- Cascade deletion: suggested tasks are deleted when parent scribble is deleted
 
 **Storage Layer**
 - Interface-based storage pattern (IStorage) for potential provider swapping

@@ -7,10 +7,14 @@ import {
   type Task,
   type InsertTask,
   type UpdateTask,
-  type ScribbleWithTasks,
+  type SuggestedTask,
+  type InsertSuggestedTask,
+  type UpdateSuggestedTask,
+  type ScribbleWithSuggestions,
   users,
   scribbles,
   tasks,
+  suggestedTasks,
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { eq, desc } from "drizzle-orm";
@@ -28,17 +32,22 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  getScribbles(): Promise<ScribbleWithTasks[]>;
+  getScribbles(): Promise<ScribbleWithSuggestions[]>;
   getScribble(id: string): Promise<Scribble | undefined>;
   createScribble(scribble: InsertScribble): Promise<Scribble>;
   updateScribble(id: string, scribble: UpdateScribble): Promise<Scribble | undefined>;
   deleteScribble(id: string): Promise<boolean>;
   
-  getTasks(scribbleId: string): Promise<Task[]>;
+  getTasks(): Promise<Task[]>;
   getTask(id: string): Promise<Task | undefined>;
   createTask(task: InsertTask): Promise<Task>;
   updateTask(id: string, task: UpdateTask): Promise<Task | undefined>;
   deleteTask(id: string): Promise<boolean>;
+  
+  getSuggestedTasks(scribbleId: string): Promise<SuggestedTask[]>;
+  createSuggestedTask(task: InsertSuggestedTask): Promise<SuggestedTask>;
+  updateSuggestedTask(id: string, task: UpdateSuggestedTask): Promise<SuggestedTask | undefined>;
+  deleteSuggestedTask(id: string): Promise<boolean>;
 }
 
 export class DBStorage implements IStorage {
@@ -57,12 +66,12 @@ export class DBStorage implements IStorage {
     return user;
   }
 
-  async getScribbles(): Promise<ScribbleWithTasks[]> {
+  async getScribbles(): Promise<ScribbleWithSuggestions[]> {
     const allScribbles = await db.select().from(scribbles).orderBy(desc(scribbles.createdAt));
     const result = await Promise.all(
       allScribbles.map(async (scribble) => {
-        const scribbleTasks = await db.select().from(tasks).where(eq(tasks.scribbleId, scribble.id));
-        return { ...scribble, tasks: scribbleTasks };
+        const suggestions = await db.select().from(suggestedTasks).where(eq(suggestedTasks.scribbleId, scribble.id));
+        return { ...scribble, suggestedTasks: suggestions };
       })
     );
     return result;
@@ -92,8 +101,8 @@ export class DBStorage implements IStorage {
     return result.rowCount !== null && result.rowCount > 0;
   }
 
-  async getTasks(scribbleId: string): Promise<Task[]> {
-    return db.select().from(tasks).where(eq(tasks.scribbleId, scribbleId)).orderBy(desc(tasks.createdAt));
+  async getTasks(): Promise<Task[]> {
+    return db.select().from(tasks).orderBy(desc(tasks.createdAt));
   }
 
   async getTask(id: string): Promise<Task | undefined> {
@@ -117,6 +126,29 @@ export class DBStorage implements IStorage {
 
   async deleteTask(id: string): Promise<boolean> {
     const result = await db.delete(tasks).where(eq(tasks.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async getSuggestedTasks(scribbleId: string): Promise<SuggestedTask[]> {
+    return db.select().from(suggestedTasks).where(eq(suggestedTasks.scribbleId, scribbleId));
+  }
+
+  async createSuggestedTask(insertTask: InsertSuggestedTask): Promise<SuggestedTask> {
+    const [task] = await db.insert(suggestedTasks).values(insertTask).returning();
+    return task;
+  }
+
+  async updateSuggestedTask(id: string, updateTask: UpdateSuggestedTask): Promise<SuggestedTask | undefined> {
+    const [task] = await db
+      .update(suggestedTasks)
+      .set(updateTask)
+      .where(eq(suggestedTasks.id, id))
+      .returning();
+    return task;
+  }
+
+  async deleteSuggestedTask(id: string): Promise<boolean> {
+    const result = await db.delete(suggestedTasks).where(eq(suggestedTasks.id, id));
     return result.rowCount !== null && result.rowCount > 0;
   }
 }
