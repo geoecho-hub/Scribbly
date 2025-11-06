@@ -1,20 +1,38 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, ChevronDownIcon, ChevronUpIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon } from "lucide-react";
+import { PlusIcon, ChevronDownIcon, ChevronUpIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
 import { TaskDialog } from "@/components/TaskDialog";
-import { useScribbles, useTasks, useUpdateTask } from "@/lib/api";
+import { useScribbles, useTasks, useUpdateTask, useDeleteTask } from "@/lib/api";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@shared/schema";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Home = (): JSX.Element => {
   const [showNewScribbleDialog, setShowNewScribbleDialog] = useState(false);
   const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | undefined>();
+  const [deleteTaskId, setDeleteTaskId] = useState<string | undefined>();
   const [scribblesOpen, setScribblesOpen] = useState(true);
   const [tasksOpen, setTasksOpen] = useState(true);
   const [fabExpanded, setFabExpanded] = useState(false);
@@ -23,6 +41,7 @@ export const Home = (): JSX.Element => {
   const { data: scribbles = [], isLoading: scribblesLoading } = useScribbles();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
   const updateTask = useUpdateTask();
+  const deleteTask = useDeleteTask();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -56,8 +75,26 @@ export const Home = (): JSX.Element => {
     }
   };
 
+  const handleTaskDelete = async () => {
+    if (!deleteTaskId) return;
+    try {
+      await deleteTask.mutateAsync({ id: deleteTaskId } as any);
+      toast({
+        title: "Success",
+        description: "Task deleted successfully",
+      });
+      setDeleteTaskId(undefined);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete task",
+        variant: "destructive",
+      });
+    }
+  };
+
   const TaskCard = ({ task }: { task: Task }) => (
-    <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer">
+    <Card className="p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3">
         <Checkbox 
           checked={task.completed} 
@@ -86,6 +123,23 @@ export const Home = (): JSX.Element => {
             </p>
           )}
         </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8" data-testid={`button-task-menu-${task.id}`}>
+              <MoreVerticalIcon className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setEditingTask(task)} data-testid={`button-edit-task-${task.id}`}>
+              <Edit2Icon className="mr-2 h-4 w-4" />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setDeleteTaskId(task.id)} className="text-destructive" data-testid={`button-delete-task-${task.id}`}>
+              <TrashIcon className="mr-2 h-4 w-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </Card>
   );
@@ -209,6 +263,28 @@ export const Home = (): JSX.Element => {
 
       <ScribbleDialog open={showNewScribbleDialog} onOpenChange={setShowNewScribbleDialog} />
       <TaskDialog open={showNewTaskDialog} onOpenChange={setShowNewTaskDialog} />
+      <TaskDialog 
+        open={!!editingTask} 
+        onOpenChange={(open) => !open && setEditingTask(undefined)} 
+        task={editingTask}
+      />
+
+      <AlertDialog open={!!deleteTaskId} onOpenChange={(open) => !open && setDeleteTaskId(undefined)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Task</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this task? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleTaskDelete} className="bg-destructive text-destructive-foreground">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
