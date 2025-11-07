@@ -243,10 +243,13 @@ export function AIChat() {
 
       if (response.ok) {
         const data = await response.json();
-        queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
-        return data.message;
+        if (data.taskCreated === true) {
+          queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+          return data.message;
+        }
       }
     } catch (error) {
+      console.error("Task creation error:", error);
       return null;
     }
     return null;

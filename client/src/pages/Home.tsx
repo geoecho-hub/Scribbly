@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, ChevronDownIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon, MapPinIcon, ClockIcon, RepeatIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { PlusIcon, ChevronDownIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon, MapPinIcon, ClockIcon, RepeatIcon, SendIcon, MicIcon, MicOffIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
 import { cn } from "@/lib/utils";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
@@ -11,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 import type { Task } from "@shared/schema";
 import {
   DropdownMenu,
@@ -39,7 +41,11 @@ export const Home = (): JSX.Element => {
   const [tasksOpen, setTasksOpen] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
   const [fabExpanded, setFabExpanded] = useState(false);
+  const [quickInput, setQuickInput] = useState("");
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const fabRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
   
   const { data: scribbles = [], isLoading: scribblesLoading } = useScribbles();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
@@ -77,6 +83,114 @@ export const Home = (): JSX.Element => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [fabExpanded]);
+
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US';
+      
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setQuickInput(transcript);
+        setIsListening(false);
+      };
+      
+      recognitionRef.current.onerror = () => {
+        setIsListening(false);
+        toast({
+          title: "Voice input error",
+          description: "Could not process voice input. Please try again.",
+          variant: "destructive",
+        });
+      };
+      
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+      };
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, [toast]);
+
+  const toggleVoiceInput = () => {
+    if (!recognitionRef.current) {
+      toast({
+        title: "Voice input not supported",
+        description: "Your browser doesn't support voice input.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+      toast({
+        title: "Listening...",
+        description: "Speak now to create a task",
+      });
+    }
+  };
+
+  const handleQuickSubmit = async () => {
+    if (!quickInput.trim() || isCreatingTask) return;
+
+    setIsCreatingTask(true);
+    try {
+      const response = await fetch("/api/ai/create-task", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: quickInput }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        if (data.taskCreated === true) {
+          queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+          toast({
+            title: "Task created",
+            description: data.message,
+          });
+          setQuickInput("");
+        } else {
+          toast({
+            title: "Not a task",
+            description: data.message || "I couldn't create a task from that message.",
+            variant: "destructive",
+          });
+        }
+      } else {
+        toast({
+          title: "Error",
+          description: data.message || "Failed to create task. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Quick task creation error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to create task. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCreatingTask(false);
+    }
+  };
 
   const handleTaskToggle = async (task: Task, checked: boolean) => {
     try {
@@ -198,7 +312,58 @@ export const Home = (): JSX.Element => {
       <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
         <p className="text-muted-foreground mb-3">All your tasks and scribbles await</p>
-        <div className="h-px bg-border/30" />
+        
+        <div className="flex items-center gap-2 mt-4">
+          <div className="relative flex-1">
+            <Input
+              value={quickInput}
+              onChange={(e) => setQuickInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleQuickSubmit();
+                }
+              }}
+              placeholder="Tell AI to create a task (e.g., 'Buy groceries tomorrow at 3pm')..."
+              className="pr-20"
+              disabled={isCreatingTask}
+              data-testid="input-quick-task"
+            />
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={toggleVoiceInput}
+                className={`h-8 w-8 ${isListening ? 'text-primary animate-pulse' : ''}`}
+                disabled={isCreatingTask}
+                data-testid="button-voice-quick"
+              >
+                {isListening ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={handleQuickSubmit}
+                className="h-8 w-8"
+                disabled={isCreatingTask || !quickInput.trim()}
+                data-testid="button-send-quick"
+              >
+                <SendIcon className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          <Button
+            onClick={() => setFabExpanded(!fabExpanded)}
+            size="icon"
+            className="shrink-0"
+            data-testid="button-expand-fab"
+          >
+            <PlusIcon className="h-5 w-5" />
+          </Button>
+        </div>
+        <div className="h-px bg-border/30 mt-4" />
       </div>
 
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>

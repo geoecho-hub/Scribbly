@@ -418,11 +418,11 @@ Response: {"title": "Meeting", "dueDate": "<tomorrow's date in ISO>", "dueTime":
       const taskData = JSON.parse(responseText);
 
       if (taskData.error) {
-        return res.status(400).json({ message: taskData.error });
+        return res.status(200).json({ taskCreated: false, message: "I couldn't find a task in that message. Try asking me to create a task with a specific action." });
       }
 
       if (!taskData.title) {
-        return res.status(400).json({ message: "Could not extract task information" });
+        return res.status(200).json({ taskCreated: false, message: "I couldn't extract task information from that message." });
       }
 
       const task = await storage.createTask({
@@ -436,7 +436,7 @@ Response: {"title": "Meeting", "dueDate": "<tomorrow's date in ISO>", "dueTime":
         priority: taskData.priority || "normal",
       });
 
-      res.status(201).json({ task, message: `Task created: ${task.title}` });
+      res.status(201).json({ taskCreated: true, task, message: `Task created: ${task.title}` });
     } catch (error: any) {
       console.error("AI task creation error:", error);
       res.status(500).json({ message: "Failed to create task from AI" });
