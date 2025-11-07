@@ -431,15 +431,46 @@ EXAMPLES:
         max_completion_tokens: 300,
       });
 
-      const responseText = completion.choices[0]?.message?.content || "{}";
-      console.log(`[AI Task Creation] AI response: ${responseText}`);
-      const taskData = JSON.parse(responseText);
+      const responseText = completion.choices[0]?.message?.content || "";
+      console.log(`[AI Task Creation] Raw AI response:`, JSON.stringify(completion.choices[0]?.message));
+      console.log(`[AI Task Creation] Response text: "${responseText}"`);
+
+      if (!responseText || responseText.trim() === "") {
+        console.error("[AI Task Creation] AI returned empty response");
+        return res.status(200).json({ taskCreated: false, message: "AI service returned an empty response. Please try again." });
+      }
+
+      // Extract JSON from response (handle markdown code blocks)
+      let jsonText = responseText.trim();
+      const jsonMatch = responseText.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/);
+      if (jsonMatch) {
+        jsonText = jsonMatch[1];
+      } else if (responseText.includes('{')) {
+        // Try to extract just the JSON object
+        const startIdx = responseText.indexOf('{');
+        const endIdx = responseText.lastIndexOf('}');
+        if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+          jsonText = responseText.substring(startIdx, endIdx + 1);
+        }
+      }
+
+      console.log(`[AI Task Creation] Extracted JSON: "${jsonText}"`);
+
+      let taskData;
+      try {
+        taskData = JSON.parse(jsonText);
+      } catch (parseError) {
+        console.error("[AI Task Creation] JSON parse error:", parseError);
+        console.error("[AI Task Creation] Failed to parse:", jsonText);
+        return res.status(200).json({ taskCreated: false, message: "AI response was not in the expected format. Please try again." });
+      }
 
       if (taskData.error) {
         return res.status(200).json({ taskCreated: false, message: "I couldn't find a task in that message. Try asking me to create a task with a specific action." });
       }
 
       if (!taskData.title) {
+        console.log("[AI Task Creation] No title in parsed data:", taskData);
         return res.status(200).json({ taskCreated: false, message: "I couldn't extract task information from that message." });
       }
 
