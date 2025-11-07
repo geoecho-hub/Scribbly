@@ -32,6 +32,28 @@ import {
 } from "@/components/ui/alert-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 
+function TypewriterText({ text }: { text: string }) {
+  const [displayedText, setDisplayedText] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    setDisplayedText("");
+    setCurrentIndex(0);
+  }, [text]);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayedText(prev => prev + text[currentIndex]);
+        setCurrentIndex(prev => prev + 1);
+      }, 30);
+      return () => clearTimeout(timeout);
+    }
+  }, [currentIndex, text]);
+
+  return <>{displayedText}</>;
+}
+
 export const Home = (): JSX.Element => {
   const [showNewScribbleDialog, setShowNewScribbleDialog] = useState(false);
   const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
@@ -44,8 +66,13 @@ export const Home = (): JSX.Element => {
   const [quickInput, setQuickInput] = useState("");
   const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [subtitleKey, setSubtitleKey] = useState(0);
   const fabRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  
+  useEffect(() => {
+    setSubtitleKey(prev => prev + 1);
+  }, []);
   
   const { data: scribbles = [], isLoading: scribblesLoading } = useScribbles();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
@@ -310,11 +337,17 @@ export const Home = (): JSX.Element => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
-        <p className="text-muted-foreground mb-3">All your tasks and scribbles await</p>
+        <p className="text-muted-foreground mb-3">
+          <TypewriterText key={subtitleKey} text="All your tasks and scribbles await" />
+        </p>
         <div className="h-px bg-border/30" />
-      </div>
+      </motion.div>
 
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
         <div className="flex items-center justify-between p-4">
@@ -440,8 +473,8 @@ export const Home = (): JSX.Element => {
                   handleQuickSubmit();
                 }
               }}
-              placeholder="Tell AI to create a task..."
-              className="w-full pr-24 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-full"
+              placeholder="Set a quick task..."
+              className="w-full pr-20 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-md"
               disabled={isCreatingTask}
               data-testid="input-quick-task"
             />
@@ -451,7 +484,7 @@ export const Home = (): JSX.Element => {
                 size="icon"
                 variant="ghost"
                 onClick={toggleVoiceInput}
-                className={`h-8 w-8 rounded-full ${isListening ? 'bg-primary text-white animate-pulse' : ''}`}
+                className={`h-8 w-8 ${isListening ? 'bg-primary text-white animate-pulse' : ''}`}
                 disabled={isCreatingTask}
                 data-testid="button-voice-quick"
               >
@@ -460,9 +493,9 @@ export const Home = (): JSX.Element => {
               <Button
                 type="button"
                 size="icon"
-                variant="ghost"
+                variant={isCreatingTask || !quickInput.trim() ? "ghost" : "default"}
                 onClick={handleQuickSubmit}
-                className="h-8 w-8 rounded-full"
+                className="h-8 w-8"
                 disabled={isCreatingTask || !quickInput.trim()}
                 data-testid="button-send-quick"
               >

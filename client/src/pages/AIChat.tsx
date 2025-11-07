@@ -49,6 +49,7 @@ function TypewriterText({ text }: { text: string }) {
 
 export function AIChat() {
   const [activeTab, setActiveTab] = useState("chat");
+  const [tabSubtitle, setTabSubtitle] = useState("Ask me anything or let me help you stay organized");
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -120,6 +121,14 @@ export function AIChat() {
       console.error("Auto-save failed:", error);
     }
   };
+  
+  useEffect(() => {
+    if (activeTab === "chat") {
+      setTabSubtitle("Ask me anything or let me help you stay organized");
+    } else {
+      setTabSubtitle("Review your saved conversations and insights");
+    }
+  }, [activeTab]);
   
   const loadChatSession = async (sessionId: string) => {
     try {
@@ -344,20 +353,16 @@ export function AIChat() {
   return (
     <div className="max-w-4xl mx-auto relative pb-24">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.5 }}
         className="mb-4"
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold mb-2 flex items-center gap-2">
-              <BotIcon className="h-8 w-8 text-primary" />
-              Scribbly AI
-            </h1>
-            <p className="text-muted-foreground">Your intelligent task assistant with voice mode</p>
-          </div>
-        </div>
+        <h1 className="text-3xl font-semibold mb-2">Scribbly AI</h1>
+        <p className="text-muted-foreground mb-3">
+          <TypewriterText key={tabSubtitle} text={tabSubtitle} />
+        </p>
+        <div className="h-px bg-border/30" />
       </motion.div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col">
@@ -494,7 +499,7 @@ export function AIChat() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask me anything or create a task..."
-                    className="w-full pr-24 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-full"
+                    className="w-full pr-20 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-md"
                     disabled={isLoading}
                     data-testid="input-ai-chat"
                   />
@@ -507,7 +512,7 @@ export function AIChat() {
                           variant="ghost"
                           onClick={toggleVoiceInput}
                           disabled={isLoading}
-                          className={`h-8 w-8 rounded-full ${isListening ? "bg-primary text-white animate-pulse" : ""}`}
+                          className={`h-8 w-8 ${isListening ? "bg-primary text-white animate-pulse" : ""}`}
                           data-testid="button-voice-input"
                         >
                           {isListening ? (
@@ -526,8 +531,9 @@ export function AIChat() {
                         <Button
                           type="submit"
                           size="icon"
+                          variant={!input.trim() || isLoading ? "ghost" : "default"}
                           disabled={!input.trim() || isLoading}
-                          className="h-8 w-8 rounded-full bg-primary hover:bg-primary/90"
+                          className="h-8 w-8"
                           data-testid="button-send-message"
                         >
                           {isLoading ? (
