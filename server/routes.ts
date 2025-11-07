@@ -389,16 +389,22 @@ When a user asks you to create a task, respond with a JSON object containing:
 - title (required): brief task title (max 100 chars)
 - description (optional): detailed description
 - dueDate (optional): ISO date string if mentioned
+- dueTime (optional): time in HH:MM format (24-hour) if mentioned
+- location (optional): location/address if mentioned
+- repeat (optional): "daily", "weekly", "monthly", or "yearly" if mentioned
 - priority (optional): "important" if explicitly mentioned as important/urgent
 
 If the message is not a task creation request, respond with: {"error": "Not a task creation request"}
 
 Examples:
-User: "Add a task to buy groceries tomorrow"
-Response: {"title": "Buy groceries", "dueDate": "<tomorrow's date in ISO>"}
+User: "Add a task to buy groceries tomorrow at 3pm"
+Response: {"title": "Buy groceries", "dueDate": "<tomorrow's date in ISO>", "dueTime": "15:00"}
 
-User: "Remind me to call mom, it's important"
-Response: {"title": "Call mom", "priority": "important"}`,
+User: "Remind me to call mom every week, it's important"
+Response: {"title": "Call mom", "priority": "important", "repeat": "weekly"}
+
+User: "Meeting at the office on Main St at 2pm tomorrow"
+Response: {"title": "Meeting", "dueDate": "<tomorrow's date in ISO>", "dueTime": "14:00", "location": "office on Main St"}`,
           },
           {
             role: "user",
@@ -406,7 +412,7 @@ Response: {"title": "Call mom", "priority": "important"}`,
           },
         ],
         temperature: 0.3,
-        max_completion_tokens: 200,
+        max_completion_tokens: 300,
       });
 
       const responseText = completion.choices[0]?.message?.content || "{}";
@@ -425,6 +431,9 @@ Response: {"title": "Call mom", "priority": "important"}`,
         description: taskData.description || "",
         completed: false,
         dueDate: taskData.dueDate || null,
+        dueTime: taskData.dueTime || null,
+        location: taskData.location || null,
+        repeat: taskData.repeat || null,
         priority: taskData.priority || "normal",
       });
 
