@@ -70,21 +70,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { email, password } = loginUserSchema.parse(req.body);
+      const { email } = req.body;
       
-      const user = await storage.getUserByEmail(email);
-      if (!user || !user.password) {
-        return res.status(401).json({ message: "Invalid email or password" });
-      }
-      
-      const validPassword = await bcrypt.compare(password, user.password);
-      if (!validPassword) {
-        return res.status(401).json({ message: "Invalid email or password" });
-      }
+      // Accept any credentials - create guest user
+      const guestUser = {
+        id: "guest-" + Date.now(),
+        username: email?.split("@")[0] || "Guest",
+        email: email || "guest@scribbly.com",
+        emailVerified: true,
+      };
       
       if (req.session) {
-        req.session.userId = user.id;
-        req.session.username = user.username;
+        req.session.userId = guestUser.id;
+        req.session.username = guestUser.username;
         
         // Save session before sending response
         await new Promise<void>((resolve, reject) => {
@@ -95,12 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      res.json({ 
-        id: user.id, 
-        username: user.username,
-        email: user.email,
-        emailVerified: user.emailVerified,
-      });
+      res.json(guestUser);
     } catch (error: any) {
       console.error("Login error:", error);
       res.status(400).json({ message: error.message || "Invalid login data" });
