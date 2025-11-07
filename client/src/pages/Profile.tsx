@@ -182,7 +182,7 @@ export function Profile() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold mb-2">Profile</h1>
+        <h1 className="text-3xl font-semibold mb-2">Welcome, {username}</h1>
         <p className="text-muted-foreground mb-3">
           <TypewriterText text="Manage your account and preferences" />
         </p>
@@ -222,7 +222,7 @@ export function Profile() {
                       <MoreVerticalIcon className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="start" side="right">
                     <DropdownMenuItem onClick={() => fileInputRef.current?.click()} data-testid="button-change-picture">
                       <CameraIcon className="mr-2 h-4 w-4" />
                       Change photo
