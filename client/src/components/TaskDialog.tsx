@@ -56,45 +56,50 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   }, [open, task]);
 
   useEffect(() => {
-    if (open && locationInputRef.current) {
+    if (!open) return;
+
+    if (locationInputRef.current) {
       const apiKey = import.meta.env.VITE_GEOAPIFY_API_KEY;
       if (!apiKey) {
         console.warn('Geoapify API key not found');
         return;
       }
 
-      locationInputRef.current.innerHTML = '';
-
-      autocompleteRef.current = new GeocoderAutocomplete(
+      const autocomplete = new GeocoderAutocomplete(
         locationInputRef.current,
         apiKey,
         {
-          placeholder: 'Enter location...',
+          placeholder: 'Search for a place...',
         }
       );
 
-      autocompleteRef.current.on('select', (selectedLocation: any) => {
+      autocomplete.on('select', (selectedLocation: any) => {
         if (selectedLocation) {
-          setLocation(selectedLocation.properties.formatted || selectedLocation.properties.address_line1 || '');
+          const formatted = selectedLocation.properties.formatted || 
+                          selectedLocation.properties.address_line1 || 
+                          selectedLocation.properties.name || '';
+          setLocation(formatted);
         }
       });
 
-      autocompleteRef.current.on('input', (value: string) => {
-        setLocation(value);
+      autocomplete.on('input', (value: string) => {
+        setLocation(value || '');
       });
 
       if (task?.location) {
-        autocompleteRef.current.setValue(task.location);
+        autocomplete.setValue(task.location);
       }
-    }
 
-    return () => {
-      if (autocompleteRef.current && locationInputRef.current) {
-        locationInputRef.current.innerHTML = '';
+      autocompleteRef.current = autocomplete;
+
+      return () => {
+        if (locationInputRef.current) {
+          locationInputRef.current.innerHTML = '';
+        }
         autocompleteRef.current = null;
-      }
-    };
-  }, [open, task?.location]);
+      };
+    }
+  }, [open]);
 
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
