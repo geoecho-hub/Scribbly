@@ -25,6 +25,9 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState<Date | undefined>();
+  const [dueTime, setDueTime] = useState("");
+  const [location, setLocation] = useState("");
+  const [repeat, setRepeat] = useState<string>("none");
   const [priority, setPriority] = useState<"normal" | "important">("normal");
   const [isListeningTitle, setIsListeningTitle] = useState(false);
   const [isListeningDescription, setIsListeningDescription] = useState(false);
@@ -40,6 +43,9 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setTitle(task?.title || "");
       setDescription(task?.description || "");
       setDueDate(task?.dueDate ? new Date(task.dueDate) : undefined);
+      setDueTime(task?.dueTime || "");
+      setLocation(task?.location || "");
+      setRepeat(task?.repeat || "none");
       setPriority((task?.priority as "normal" | "important") || "normal");
     }
   }, [open, task]);
@@ -165,7 +171,10 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
           data: { 
             title, 
             description: description || null, 
-            dueDate: dueDate ? dueDate.toISOString() : null, 
+            dueDate: dueDate ? dueDate.toISOString() : null,
+            dueTime: dueTime || null,
+            location: location || null,
+            repeat: repeat !== "none" ? repeat : null,
             priority 
           } as any,
         });
@@ -177,7 +186,10 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
         await createMutation.mutateAsync({ 
           title, 
           description: description || null, 
-          dueDate: dueDate ? dueDate.toISOString() : null, 
+          dueDate: dueDate ? dueDate.toISOString() : null,
+          dueTime: dueTime || null,
+          location: location || null,
+          repeat: repeat !== "none" ? repeat : null,
           priority,
           completed: false,
         } as any);
@@ -190,6 +202,9 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setTitle("");
       setDescription("");
       setDueDate(undefined);
+      setDueTime("");
+      setLocation("");
+      setRepeat("none");
       setPriority("normal");
     } catch (error: any) {
       toast({
@@ -282,6 +297,41 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
                   />
                 </PopoverContent>
               </Popover>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="due-time">Time</Label>
+              <Input
+                id="due-time"
+                type="time"
+                value={dueTime}
+                onChange={(e) => setDueTime(e.target.value)}
+                data-testid="input-task-time"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="location">Location</Label>
+              <Input
+                id="location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Add location..."
+                data-testid="input-task-location"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="repeat">Repeat</Label>
+              <Select value={repeat} onValueChange={setRepeat}>
+                <SelectTrigger id="repeat" data-testid="select-repeat">
+                  <SelectValue placeholder="Select repeat" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None</SelectItem>
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="priority">Priority</Label>
