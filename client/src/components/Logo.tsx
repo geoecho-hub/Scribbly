@@ -1,5 +1,7 @@
-export function Logo({ className = "h-8 w-8" }: { className?: string }) {
+import logoImage from "@assets/Logo_1762516625370.png";
+
+export function Logo({ className = "h-6 w-6" }: { className?: string }) {
   return (
-    <div className={`${className} rounded-full bg-black dark:bg-white`} />
+    <img src={logoImage} alt="Scribbly Logo" className={className} />
   );
 }
