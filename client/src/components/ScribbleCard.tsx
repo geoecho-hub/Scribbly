@@ -76,7 +76,7 @@ export function ScribbleCard({ scribble }: ScribbleCardProps) {
 
   return (
     <>
-      <Card className="w-full bg-white dark:bg-[#1a1a1a] rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+      <Card className="w-full bg-white dark:bg-[#1a1a1a] rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800">
         <CardContent className="flex flex-col gap-4 p-4">
           <div className="flex items-start justify-between w-full gap-3">
             <h3 className="flex-1 font-semibold text-black dark:text-white text-lg leading-6">

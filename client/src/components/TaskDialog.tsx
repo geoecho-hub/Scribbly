@@ -384,7 +384,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
                   <MapPinIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 </div>
                 {showLocationSuggestions && locationSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-md max-h-60 overflow-y-auto">
+                  <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md max-h-60 overflow-y-auto">
                     {locationSuggestions.map((suggestion, index) => (
                       <div
                         key={index}

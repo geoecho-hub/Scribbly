@@ -114,7 +114,7 @@ export function QuickAddTask() {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-6 md:bottom-8 md:right-8 h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+        className="fixed bottom-20 right-6 md:bottom-8 md:right-8 h-14 w-14 rounded-full bg-[#4285f4] hover:bg-[#4285f4]/90"
         size="icon"
         data-testid="button-quick-add-task"
       >

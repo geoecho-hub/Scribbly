@@ -99,7 +99,7 @@ export function Calendar() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Modern Grid Calendar */}
         <div className="lg:col-span-2">
-          <Card className="border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden">
+          <Card className="border border-gray-200 dark:border-gray-800 overflow-hidden">
             <div className="p-6">
               {/* Month Navigation */}
               <div className="flex items-center justify-between mb-6">
@@ -158,7 +158,7 @@ export function Calendar() {
                       onClick={() => setSelectedDate(day)}
                       className={cn(
                         "relative aspect-square rounded-lg p-2 text-sm transition-all hover:scale-105",
-                        isSelected && "bg-blue-600 text-white shadow-lg shadow-blue-600/30",
+                        isSelected && "bg-blue-600 text-white",
                         !isSelected && isTodayDate && "bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-semibold border-2 border-blue-600 dark:border-blue-400",
                         !isSelected && !isTodayDate && isCurrentMonth && "hover:bg-gray-100 dark:hover:bg-gray-800",
                         !isCurrentMonth && "text-muted-foreground/40"

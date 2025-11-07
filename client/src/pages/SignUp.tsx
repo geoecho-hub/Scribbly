@@ -156,8 +156,6 @@ export function SignUp() {
 
   const strength = getPasswordStrength();
 
-  const showIndicator = currentStep === 1 || currentStep === 2;
-
   return (
     <div className="min-h-screen bg-background flex flex-col px-6">
       <AnimatePresence initial={false} custom={direction} mode="wait">
@@ -186,24 +184,7 @@ export function SignUp() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Indicator - only show for email and password steps */}
-      {showIndicator && (
-        <div className="mt-6 flex-shrink-0 min-h-[8px]">
-          <div className="flex gap-2">
-            {[1, 2].map((index) => (
-              <div
-                key={index}
-                className={`h-2 rounded-full transition-all duration-300 ease-out ${
-                  index === currentStep 
-                    ? "w-8 bg-primary" 
-                    : "w-2 bg-muted-foreground/30"
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-      {!showIndicator && <div className="mt-6 min-h-[8px]" />}
+      <div className="mt-6 min-h-[8px]" />
 
       {/* Input Section */}
       <div className="space-y-5 flex-1 mt-8">

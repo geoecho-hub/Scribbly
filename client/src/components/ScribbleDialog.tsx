@@ -235,7 +235,7 @@ export function ScribbleDialog({ open, onOpenChange, scribble }: ScribbleDialogP
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-3">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>

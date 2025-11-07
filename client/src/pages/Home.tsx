@@ -484,7 +484,7 @@ export const Home = (): JSX.Element => {
                 }
               }}
               placeholder="Set a quick task..."
-              className="w-full pr-20 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-md"
+              className="w-full pr-20 h-12 bg-background/95 backdrop-blur-xl border-white/10 rounded-md"
               disabled={isCreatingTask}
               data-testid="input-quick-task"
             />
@@ -531,7 +531,7 @@ export const Home = (): JSX.Element => {
                     setShowNewScribbleDialog(true);
                     setFabExpanded(false);
                   }}
-                  className="h-12 px-4 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+                  className="h-12 px-4 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90"
                   data-testid="button-new-scribble"
                 >
                   <PenLineIcon className="mr-2 h-4 w-4" />
@@ -549,7 +549,7 @@ export const Home = (): JSX.Element => {
                     setShowNewTaskDialog(true);
                     setFabExpanded(false);
                   }}
-                  className="h-12 px-4 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg"
+                  className="h-12 px-4 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90"
                   data-testid="button-new-task"
                 >
                   <CheckSquareIcon className="mr-2 h-4 w-4" />
@@ -561,7 +561,7 @@ export const Home = (): JSX.Element => {
         </AnimatePresence>
         <Button
           onClick={() => setFabExpanded(!fabExpanded)}
-          className="h-14 w-14 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 shadow-lg transition-transform"
+          className="h-14 w-14 rounded-2xl bg-[#4285f4] hover:bg-[#4285f4]/90 transition-transform"
           size="icon"
           data-testid="button-fab-toggle"
           style={{ transform: fabExpanded ? 'rotate(45deg)' : 'rotate(0deg)' }}

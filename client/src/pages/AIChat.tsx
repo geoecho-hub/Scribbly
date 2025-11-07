@@ -494,7 +494,7 @@ export function AIChat() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask me anything or create a task..."
-                    className="w-full pr-20 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-md"
+                    className="w-full pr-20 h-12 bg-background/95 backdrop-blur-xl border-white/10 rounded-md"
                     disabled={isLoading}
                     data-testid="input-ai-chat"
                   />

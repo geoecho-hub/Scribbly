@@ -216,7 +216,7 @@ export function Profile() {
                     <Button
                       size="icon"
                       variant="secondary"
-                      className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full shadow-lg"
+                      className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full"
                       data-testid="button-avatar-menu"
                     >
                       <MoreVerticalIcon className="h-4 w-4" />
@@ -478,7 +478,7 @@ export function Profile() {
         transition={{ duration: 0.3, delay: 0.4 }}
       >
         <Button
-          variant="destructive"
+          variant="outline"
           className="w-full h-14 text-base"
           onClick={() => setShowLogoutDialog(true)}
           data-testid="button-logout"
