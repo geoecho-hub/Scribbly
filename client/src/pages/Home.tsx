@@ -471,7 +471,7 @@ export const Home = (): JSX.Element => {
         </div>
       </div>
 
-      <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-30">
+      <div ref={fabRef} className="fixed bottom-36 right-6 md:bottom-24 md:right-8 flex items-center gap-3 z-30">
         <AnimatePresence>
           {fabExpanded && (
             <>
