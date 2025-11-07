@@ -55,6 +55,7 @@ function TypewriterText({ text }: { text: string }) {
 }
 
 export const Home = (): JSX.Element => {
+  const [username, setUsername] = useState(localStorage.getItem("username") || "User");
   const [showNewScribbleDialog, setShowNewScribbleDialog] = useState(false);
   const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
@@ -69,6 +70,15 @@ export const Home = (): JSX.Element => {
   const [subtitleKey, setSubtitleKey] = useState(0);
   const fabRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    const handleUsernameChange = () => {
+      setUsername(localStorage.getItem("username") || "User");
+    };
+    
+    window.addEventListener("storage", handleUsernameChange);
+    return () => window.removeEventListener("storage", handleUsernameChange);
+  }, []);
   
   useEffect(() => {
     setSubtitleKey(prev => prev + 1);
@@ -338,7 +348,7 @@ export const Home = (): JSX.Element => {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
+        <h1 className="text-3xl font-semibold mb-2">Welcome, {username}</h1>
         <p className="text-muted-foreground mb-3">
           <TypewriterText key={subtitleKey} text="All your tasks and scribbles await" />
         </p>
