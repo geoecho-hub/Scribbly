@@ -439,10 +439,11 @@ export const Home = (): JSX.Element => {
               }
             }}
             placeholder="Tell AI to create a task..."
-            className="h-14 pr-20 shadow-lg"
+            className="h-14 pr-28 shadow-lg"
             disabled={isCreatingTask}
             data-testid="input-quick-task"
           />
+          <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-background via-background/95 to-transparent pointer-events-none" />
           <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <Button
               type="button"

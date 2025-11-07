@@ -379,51 +379,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Message is required" });
       }
 
+      console.log(`[AI Task Creation] User input: "${message}"`);
+
       const completion = await openai.chat.completions.create({
         model: "gpt-5",
         messages: [
           {
             role: "system",
-            content: `You are Scribbly AI, a helpful assistant that creates tasks from user messages. Be VERY permissive - interpret almost any action-oriented statement as a task request. Only reject obvious non-tasks like greetings, questions about the app, or pure statements with no actionable intent.
+            content: `You are a task creation assistant. Convert ANY user input into a task unless it's purely a greeting with no context.
 
-Respond with a JSON object containing:
-- title (required): brief task title (max 100 chars)
-- description (optional): detailed description
-- dueDate (optional): ISO date string if time reference mentioned
-- dueTime (optional): time in HH:MM format (24-hour) if mentioned
-- location (optional): location/address if mentioned
-- repeat (optional): "daily", "weekly", "monthly", or "yearly" if mentioned
-- priority (optional): "important" if explicitly mentioned as important/urgent
+Respond with valid JSON only:
+{
+  "title": "Task title",
+  "description": "optional",
+  "dueDate": "optional ISO date",
+  "dueTime": "optional HH:MM",
+  "location": "optional",
+  "repeat": "optional: daily/weekly/monthly/yearly",
+  "priority": "optional: important or normal"
+}
 
-ONLY respond with {"error": "Not a task creation request"} for obvious non-tasks like:
-- Pure greetings: "hello", "hi there"
-- Questions about the app: "how does this work?"
-- Random words/gibberish with no actionable meaning
-
-ALWAYS create tasks for:
-- Any action verb: "buy", "call", "email", "fix", "clean", "write", etc.
-- Short phrases: "groceries", "workout", "meeting" → convert to "Get groceries", "Workout", "Attend meeting"
-- Time references: "tomorrow", "next week", "friday" → extract to dueDate
-- Location mentions: extract to location field
+Rules:
+- Single words/phrases → Make into task titles (e.g., "groceries" → {"title": "Get groceries"})
+- Action verbs → Use as-is (e.g., "buy milk" → {"title": "Buy milk"})
+- Random text → Create a task anyway (e.g., "asdf" → {"title": "asdf"})
+- ONLY return {"error": "Not a task"} for pure greetings like "hello" or "hi" with NO other context
 
 Examples:
-User: "groceries"
-Response: {"title": "Get groceries"}
-
-User: "call mom"
-Response: {"title": "Call mom"}
-
-User: "meeting tomorrow 2pm"
-Response: {"title": "Meeting", "dueDate": "<tomorrow ISO>", "dueTime": "14:00"}
-
-User: "workout"
-Response: {"title": "Workout"}
-
-User: "test"
-Response: {"title": "Test"}
-
-User: "hello"
-Response: {"error": "Not a task creation request"}`,
+"groceries" → {"title": "Get groceries"}
+"test" → {"title": "Test"}
+"asdf" → {"title": "asdf"}
+"call mom tomorrow" → {"title": "Call mom", "dueDate": "<tomorrow ISO>"}
+"hello" → {"error": "Not a task"}`,
           },
           {
             role: "user",
@@ -434,6 +421,7 @@ Response: {"error": "Not a task creation request"}`,
       });
 
       const responseText = completion.choices[0]?.message?.content || "{}";
+      console.log(`[AI Task Creation] AI response: ${responseText}`);
       const taskData = JSON.parse(responseText);
 
       if (taskData.error) {
