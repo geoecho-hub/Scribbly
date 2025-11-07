@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
+import { useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +26,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
+function TypewriterText({ text }: { text: string }) {
+  const [displayedText, setDisplayedText] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    setDisplayedText("");
+    setCurrentIndex(0);
+  }, [text]);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayedText(prev => prev + text[currentIndex]);
+        setCurrentIndex(prev => prev + 1);
+      }, 15);
+      return () => clearTimeout(timeout);
+    }
+  }, [currentIndex, text]);
+
+  return <>{displayedText}</>;
+}
 
 export function Profile() {
   const { theme, setTheme } = useTheme();
@@ -152,14 +175,13 @@ export function Profile() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
+      <div>
         <h1 className="text-3xl font-semibold mb-2">Profile</h1>
-        <p className="text-muted-foreground">Manage your account and preferences</p>
-      </motion.div>
+        <p className="text-muted-foreground mb-3">
+          <TypewriterText text="Manage your account and preferences" />
+        </p>
+        <div className="h-px bg-border/30" />
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}

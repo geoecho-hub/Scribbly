@@ -22,6 +22,29 @@ import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon, MapPinIcon, ClockI
 import type { Task } from "@shared/schema";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
+
+function TypewriterText({ text }: { text: string }) {
+  const [displayedText, setDisplayedText] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    setDisplayedText("");
+    setCurrentIndex(0);
+  }, [text]);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayedText(prev => prev + text[currentIndex]);
+        setCurrentIndex(prev => prev + 1);
+      }, 15);
+      return () => clearTimeout(timeout);
+    }
+  }, [currentIndex, text]);
+
+  return <>{displayedText}</>;
+}
 
 export function Calendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -67,7 +90,10 @@ export function Calendar() {
     <div className="max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-semibold mb-2">Calendar</h1>
-        <p className="text-muted-foreground">Your tasks organized by time</p>
+        <p className="text-muted-foreground mb-3">
+          <TypewriterText text="Your tasks organized by time" />
+        </p>
+        <div className="h-px bg-border/30" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

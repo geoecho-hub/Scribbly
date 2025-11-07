@@ -46,7 +46,7 @@ function TypewriterText({ text }: { text: string }) {
       const timeout = setTimeout(() => {
         setDisplayedText(prev => prev + text[currentIndex]);
         setCurrentIndex(prev => prev + 1);
-      }, 30);
+      }, 15);
       return () => clearTimeout(timeout);
     }
   }, [currentIndex, text]);
@@ -337,17 +337,13 @@ export const Home = (): JSX.Element => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
+      <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
         <p className="text-muted-foreground mb-3">
           <TypewriterText key={subtitleKey} text="All your tasks and scribbles await" />
         </p>
         <div className="h-px bg-border/30" />
-      </motion.div>
+      </div>
 
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
         <div className="flex items-center justify-between p-4">

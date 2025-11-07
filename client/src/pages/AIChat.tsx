@@ -39,7 +39,7 @@ function TypewriterText({ text }: { text: string }) {
       const timeout = setTimeout(() => {
         setDisplayedText(prev => prev + text[currentIndex]);
         setCurrentIndex(prev => prev + 1);
-      }, 20);
+      }, 15);
       return () => clearTimeout(timeout);
     }
   }, [currentIndex, text]);
@@ -352,18 +352,13 @@ export function AIChat() {
 
   return (
     <div className="max-w-4xl mx-auto relative pb-24">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="mb-4"
-      >
+      <div className="mb-4">
         <h1 className="text-3xl font-semibold mb-2">Scribbly AI</h1>
         <p className="text-muted-foreground mb-3">
           <TypewriterText key={tabSubtitle} text={tabSubtitle} />
         </p>
         <div className="h-px bg-border/30" />
-      </motion.div>
+      </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col">
         <TabsList className="w-fit mb-4">
