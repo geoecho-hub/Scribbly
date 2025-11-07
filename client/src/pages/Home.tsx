@@ -197,8 +197,8 @@ export const Home = (): JSX.Element => {
 
       if (response.ok) {
         if (data.taskCreated === true) {
-          await queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
-          await queryClient.refetchQueries({ queryKey: ["/api/tasks"] });
+          await queryClient.invalidateQueries({ queryKey: ["tasks"] });
+          await queryClient.refetchQueries({ queryKey: ["tasks"] });
           toast({
             title: "Task created",
             description: data.message,
