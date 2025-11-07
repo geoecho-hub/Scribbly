@@ -64,10 +64,9 @@ export function Login() {
   };
 
   const handleGoogleLogin = () => {
-    toast({
-      title: "Coming Soon",
-      description: "Google login will be available soon!",
-    });
+    localStorage.setItem("onboarding_completed", "true");
+    localStorage.setItem("username", "Guest");
+    window.location.href = "/";
   };
 
   const handleAppleLogin = () => {

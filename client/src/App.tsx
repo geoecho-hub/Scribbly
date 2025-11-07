@@ -147,6 +147,7 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
   const { isAuthenticated, loading } = useAuth();
   const [location] = useLocation();
 
+  // Skip authentication check - allow everyone in
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -156,11 +157,6 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
         </div>
       </div>
     );
-  }
-
-  if (!isAuthenticated) {
-    // Always start with onboarding
-    return <Redirect to="/onboarding" />;
   }
 
   return <Component />;
