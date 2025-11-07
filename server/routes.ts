@@ -411,7 +411,6 @@ Response: {"title": "Meeting", "dueDate": "<tomorrow's date in ISO>", "dueTime":
             content: message,
           },
         ],
-        temperature: 0.3,
         max_completion_tokens: 300,
       });
 

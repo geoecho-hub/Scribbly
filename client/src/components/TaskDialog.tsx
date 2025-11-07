@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateTask, useUpdateTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon, MicIcon, MicOffIcon } from "lucide-react";
+import { CalendarIcon, MicIcon, MicOffIcon, ClockIcon, MapPinIcon, SearchIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import { cn } from "@/lib/utils";
@@ -300,23 +300,50 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
             </div>
             <div className="grid gap-2">
               <Label htmlFor="due-time">Time</Label>
-              <Input
-                id="due-time"
-                type="time"
-                value={dueTime}
-                onChange={(e) => setDueTime(e.target.value)}
-                data-testid="input-task-time"
-              />
+              <div className="relative">
+                <Input
+                  id="due-time"
+                  type="time"
+                  value={dueTime}
+                  onChange={(e) => setDueTime(e.target.value)}
+                  className={cn(
+                    "w-full h-10 pl-10 justify-start text-left font-normal",
+                    !dueTime && "text-muted-foreground"
+                  )}
+                  data-testid="input-task-time"
+                />
+                <ClockIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="location">Location</Label>
-              <Input
-                id="location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Add location..."
-                data-testid="input-task-location"
-              />
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Input
+                    id="location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Add location..."
+                    className="pl-10"
+                    data-testid="input-task-location"
+                  />
+                  <MapPinIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => {
+                    const searchQuery = location || "restaurants near me";
+                    window.open(`https://www.google.com/maps/search/${encodeURIComponent(searchQuery)}`, '_blank');
+                  }}
+                  title="Search on Google Maps"
+                  data-testid="button-search-maps"
+                >
+                  <SearchIcon className="h-4 w-4" />
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Click the search icon to find places on Google Maps</p>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="repeat">Repeat</Label>
@@ -346,7 +373,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
               </Select>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-3">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
