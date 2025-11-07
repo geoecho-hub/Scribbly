@@ -427,7 +427,7 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="fixed bottom-20 left-6 md:bottom-8 md:left-8 z-20 max-w-md">
+      <div className="fixed bottom-20 left-6 md:bottom-8 md:left-8 z-20" style={{ maxWidth: 'min(20rem, calc(100vw - 8rem))' }}>
         <div className="relative">
           <Input
             value={quickInput}
@@ -439,7 +439,7 @@ export const Home = (): JSX.Element => {
               }
             }}
             placeholder="Tell AI to create a task..."
-            className="h-14 pr-28 shadow-lg"
+            className="h-14 pr-28 shadow-lg w-full"
             disabled={isCreatingTask}
             data-testid="input-quick-task"
           />
