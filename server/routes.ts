@@ -83,6 +83,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.session) {
         req.session.userId = guestUser.id;
         req.session.username = guestUser.username;
+        req.session.email = guestUser.email;
         
         // Save session before sending response
         await new Promise<void>((resolve, reject) => {
@@ -115,6 +116,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/auth/session", async (req, res) => {
     if (req.session?.userId) {
+      // For guest users, return session data directly
+      if (req.session.userId.startsWith("guest-")) {
+        return res.json({ 
+          id: req.session.userId, 
+          username: req.session.username || "Guest",
+          email: req.session.email || "guest@scribbly.com",
+          emailVerified: true,
+        });
+      }
+      
+      // For real users, check database
       const user = await storage.getUser(req.session.userId);
       if (user) {
         return res.json({ 
