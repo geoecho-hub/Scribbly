@@ -427,7 +427,7 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="fixed bottom-20 left-6 md:bottom-8 md:left-8 z-20" style={{ maxWidth: 'min(20rem, calc(100vw - 8rem))' }}>
+      <div className="fixed bottom-20 left-6 right-6 md:bottom-8 md:left-8 md:right-8 z-20">
         <div className="relative">
           <Input
             value={quickInput}
@@ -471,7 +471,7 @@ export const Home = (): JSX.Element => {
         </div>
       </div>
 
-      <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-20">
+      <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-30">
         <AnimatePresence>
           {fabExpanded && (
             <>

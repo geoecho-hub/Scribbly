@@ -388,36 +388,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const completion = await openai.chat.completions.create({
         model: "gpt-5",
-        response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
-            content: `You are a task creation assistant. Extract task details from user input and respond with valid JSON.
+            content: `Extract task from input. Return JSON only. Today: ${now.toISOString().split('T')[0]}, Tomorrow: ${tomorrowISO}
 
-Current date: ${now.toISOString().split('T')[0]}
-Tomorrow: ${tomorrowISO}
+Fields: title, description, dueDate(YYYY-MM-DD), dueTime(HH:MM), location, repeat(daily/weekly/monthly/yearly), priority(important/normal)
 
-Return JSON with these fields (all optional except title):
-- title: string (task name, remove words like "set a task", "create", "add")
-- description: string (optional)
-- dueDate: string in YYYY-MM-DD format (extract from "tomorrow", "today", specific dates)
-- dueTime: string in HH:MM 24-hour format (e.g., "3pm" → "15:00", "2:30am" → "02:30")
-- location: string (extract from "in X", "at X")
-- repeat: "daily" | "weekly" | "monthly" | "yearly" (if mentioned)
-- priority: "important" | "normal" (default "normal")
-
-Examples:
-Input: "groceries" → {"title": "Get groceries"}
-Input: "test at 3pm tomorrow in netaville" → {"title": "Test", "dueDate": "${tomorrowISO}", "dueTime": "15:00", "location": "netaville"}
-Input: "call mom tomorrow" → {"title": "Call mom", "dueDate": "${tomorrowISO}"}
-Input: "hello" → {"error": "Not a task"}`,
+Ex: "test 3pm tomorrow netaville" → {"title":"Test","dueDate":"${tomorrowISO}","dueTime":"15:00","location":"netaville"}
+"buy milk daily" → {"title":"Buy milk","repeat":"daily"}
+"groceries" → {"title":"Get groceries"}`,
           },
           {
             role: "user",
             content: message,
           },
         ],
-        max_completion_tokens: 300,
+        max_completion_tokens: 200,
       });
 
       const responseText = completion.choices[0]?.message?.content || "";
