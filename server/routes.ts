@@ -381,35 +381,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`[AI Task Creation] User input: "${message}"`);
 
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowISO = tomorrow.toISOString().split('T')[0];
+
       const completion = await openai.chat.completions.create({
         model: "gpt-5",
         messages: [
           {
             role: "system",
-            content: `You are a task creation assistant. Convert ANY user input into a task unless it's purely a greeting with no context.
+            content: `You are a task creation assistant. Extract task details from user input and respond with valid JSON ONLY.
 
-Respond with valid JSON only:
+Current date: ${now.toISOString().split('T')[0]}
+Tomorrow: ${tomorrowISO}
+
+JSON format (all fields optional except title):
 {
   "title": "Task title",
-  "description": "optional",
-  "dueDate": "optional ISO date",
-  "dueTime": "optional HH:MM",
-  "location": "optional",
-  "repeat": "optional: daily/weekly/monthly/yearly",
-  "priority": "optional: important or normal"
+  "description": "optional description",
+  "dueDate": "YYYY-MM-DD format",
+  "dueTime": "HH:MM in 24-hour format",
+  "location": "location/address",
+  "repeat": "daily/weekly/monthly/yearly",
+  "priority": "important or normal"
 }
 
-Rules:
-- Single words/phrases → Make into task titles (e.g., "groceries" → {"title": "Get groceries"})
-- Action verbs → Use as-is (e.g., "buy milk" → {"title": "Buy milk"})
-- Random text → Create a task anyway (e.g., "asdf" → {"title": "asdf"})
-- ONLY return {"error": "Not a task"} for pure greetings like "hello" or "hi" with NO other context
+EXTRACTION RULES:
+- Extract task name/action as title (remove words like "set a task", "create", "add")
+- Time references: "tomorrow" → ${tomorrowISO}, "today" → ${now.toISOString().split('T')[0]}
+- Time parsing: "3pm" → "15:00", "2:30am" → "02:30", "noon" → "12:00"
+- Location: extract any place/address mentioned ("in X", "at X")
+- ONLY return {"error": "Not a task"} for pure greetings with no context
 
-Examples:
+EXAMPLES:
 "groceries" → {"title": "Get groceries"}
-"test" → {"title": "Test"}
-"asdf" → {"title": "asdf"}
-"call mom tomorrow" → {"title": "Call mom", "dueDate": "<tomorrow ISO>"}
+"test at 3pm tomorrow in netaville" → {"title": "Test", "dueDate": "${tomorrowISO}", "dueTime": "15:00", "location": "netaville"}
+"call mom tomorrow" → {"title": "Call mom", "dueDate": "${tomorrowISO}"}
+"meeting at 2pm" → {"title": "Meeting", "dueTime": "14:00"}
+"buy milk at store" → {"title": "Buy milk", "location": "store"}
+"workout every day" → {"title": "Workout", "repeat": "daily"}
 "hello" → {"error": "Not a task"}`,
           },
           {

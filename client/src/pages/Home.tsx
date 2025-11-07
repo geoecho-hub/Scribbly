@@ -443,7 +443,7 @@ export const Home = (): JSX.Element => {
             disabled={isCreatingTask}
             data-testid="input-quick-task"
           />
-          <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-background via-background/95 to-transparent pointer-events-none" />
+          <div className="absolute right-24 top-0 h-full w-20 bg-gradient-to-l from-background to-transparent pointer-events-none" />
           <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <Button
               type="button"
