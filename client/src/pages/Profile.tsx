@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { 
   UserCircle2Icon, BellIcon, SunIcon, MoonIcon, SaveIcon, FileTextIcon, MicIcon,
-  LogOut, Shield, HelpCircle, Info, ChevronRightIcon, CameraIcon
+  LogOut, Shield, HelpCircle, Info, ChevronRightIcon, CameraIcon, MoreVerticalIcon, TrashIcon
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +26,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 function TypewriterText({ text }: { text: string }) {
   const [displayedText, setDisplayedText] = useState("");
@@ -180,7 +186,7 @@ export function Profile() {
         <p className="text-muted-foreground mb-3">
           <TypewriterText text="Manage your account and preferences" />
         </p>
-        <div className="h-px bg-border/30" />
+        <div className="h-px bg-border/60 dark:bg-white/15" />
       </div>
 
       <motion.div
@@ -205,15 +211,34 @@ export function Profile() {
                     </AvatarFallback>
                   )}
                 </Avatar>
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full shadow-lg"
-                  onClick={() => fileInputRef.current?.click()}
-                  data-testid="button-change-picture"
-                >
-                  <CameraIcon className="h-4 w-4" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="secondary"
+                      className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full shadow-lg"
+                      data-testid="button-avatar-menu"
+                    >
+                      <MoreVerticalIcon className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()} data-testid="button-change-picture">
+                      <CameraIcon className="mr-2 h-4 w-4" />
+                      Change photo
+                    </DropdownMenuItem>
+                    {profilePicture && (
+                      <DropdownMenuItem 
+                        onClick={handleRemoveProfilePicture} 
+                        className="text-destructive focus:text-destructive"
+                        data-testid="button-remove-picture"
+                      >
+                        <TrashIcon className="mr-2 h-4 w-4" />
+                        Remove photo
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -238,17 +263,6 @@ export function Profile() {
                     Save
                   </Button>
                 </div>
-                {profilePicture && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleRemoveProfilePicture}
-                    className="text-destructive hover:text-destructive"
-                    data-testid="button-remove-picture"
-                  >
-                    Remove Picture
-                  </Button>
-                )}
               </div>
             </div>
           </CardContent>

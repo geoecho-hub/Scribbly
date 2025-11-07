@@ -342,9 +342,10 @@ export const Home = (): JSX.Element => {
         <p className="text-muted-foreground mb-3">
           <TypewriterText key={subtitleKey} text="All your tasks and scribbles await" />
         </p>
-        <div className="h-px bg-border/30" />
+        <div className="h-px bg-border/60 dark:bg-white/15" />
       </div>
 
+      <div className="space-y-3">
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
@@ -389,6 +390,8 @@ export const Home = (): JSX.Element => {
           )}
         </CollapsibleContent>
       </Collapsible>
+
+      <div className="h-px bg-border/60 dark:bg-white/15" />
 
       <Collapsible open={tasksOpen} onOpenChange={setTasksOpen}>
         <div className="flex items-center justify-between p-4">
@@ -456,6 +459,7 @@ export const Home = (): JSX.Element => {
           )}
         </CollapsibleContent>
       </Collapsible>
+      </div>
 
       <div className="fixed bottom-20 md:bottom-8 left-0 right-0 z-20 px-4">
         <div className="max-w-4xl mx-auto">

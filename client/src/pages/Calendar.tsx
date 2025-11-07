@@ -93,7 +93,7 @@ export function Calendar() {
         <p className="text-muted-foreground mb-3">
           <TypewriterText text="Your tasks organized by time" />
         </p>
-        <div className="h-px bg-border/30" />
+        <div className="h-px bg-border/60 dark:bg-white/15" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

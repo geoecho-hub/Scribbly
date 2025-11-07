@@ -357,7 +357,7 @@ export function AIChat() {
         <p className="text-muted-foreground mb-3">
           <TypewriterText key={tabSubtitle} text={tabSubtitle} />
         </p>
-        <div className="h-px bg-border/30" />
+        <div className="h-px bg-border/60 dark:bg-white/15" />
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col">
