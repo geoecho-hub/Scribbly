@@ -18,7 +18,7 @@ import {
   addMonths,
   subMonths
 } from "date-fns";
-import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon, MapPinIcon, ClockIcon, RepeatIcon } from "lucide-react";
 import type { Task } from "@shared/schema";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -91,17 +91,6 @@ export function Calendar() {
                     className="h-8 w-8"
                   >
                     <ChevronLeftIcon className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setCurrentMonth(new Date());
-                      setSelectedDate(new Date());
-                    }}
-                    className="text-xs"
-                  >
-                    Today
                   </Button>
                   <Button
                     variant="ghost"
@@ -224,10 +213,35 @@ export function Calendar() {
                               {task.description}
                             </p>
                           )}
-                          <div className="flex items-center gap-1.5 mt-1.5">
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5">
                             <Badge variant="secondary" className="text-xs py-0 px-1.5">
                               {task.priority}
                             </Badge>
+                            {task.dueTime && (
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <ClockIcon className="h-3 w-3" />
+                                {task.dueTime}
+                              </div>
+                            )}
+                            {task.location && (
+                              <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(task.location)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-primary hover:underline flex items-center gap-1"
+                                onClick={(e) => e.stopPropagation()}
+                                data-testid={`link-location-${task.id}`}
+                              >
+                                <MapPinIcon className="h-3 w-3" />
+                                {task.location}
+                              </a>
+                            )}
+                            {task.repeat && task.repeat !== "none" && (
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <RepeatIcon className="h-3 w-3" />
+                                {task.repeat.charAt(0).toUpperCase() + task.repeat.slice(1)}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>

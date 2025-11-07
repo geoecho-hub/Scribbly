@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, ChevronDownIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon } from "lucide-react";
+import { PlusIcon, ChevronDownIcon, PenLineIcon, CheckSquareIcon, AlertCircleIcon, Edit2Icon, TrashIcon, MoreVerticalIcon, MapPinIcon, ClockIcon, RepeatIcon } from "lucide-react";
 import { ScribbleCard } from "@/components/ScribbleCard";
 import { cn } from "@/lib/utils";
 import { ScribbleDialog } from "@/components/ScribbleDialog";
@@ -142,11 +142,34 @@ export const Home = (): JSX.Element => {
           {task.description && (
             <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
           )}
-          {task.dueDate && (
-            <p className="text-xs text-muted-foreground mt-2">
-              Due: {new Date(task.dueDate).toLocaleDateString()}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-3 mt-2">
+            {task.dueDate && (
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <ClockIcon className="h-3 w-3" />
+                {new Date(task.dueDate).toLocaleDateString()}
+                {task.dueTime && ` at ${task.dueTime}`}
+              </p>
+            )}
+            {task.location && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(task.location)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-primary hover:underline flex items-center gap-1"
+                onClick={(e) => e.stopPropagation()}
+                data-testid={`link-location-${task.id}`}
+              >
+                <MapPinIcon className="h-3 w-3" />
+                {task.location}
+              </a>
+            )}
+            {task.repeat && task.repeat !== "none" && (
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <RepeatIcon className="h-3 w-3" />
+                {task.repeat.charAt(0).toUpperCase() + task.repeat.slice(1)}
+              </p>
+            )}
+          </div>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

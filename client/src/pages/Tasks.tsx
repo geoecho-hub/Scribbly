@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskDialog } from "@/components/TaskDialog";
 import { useTasks, useUpdateTask, useDeleteTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon, TrashIcon, Edit2Icon, MoreVerticalIcon } from "lucide-react";
+import { CalendarIcon, TrashIcon, Edit2Icon, MoreVerticalIcon, MapPinIcon, ClockIcon, RepeatIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import {
@@ -199,13 +199,35 @@ function TaskItem({
         {task.description && (
           <p className="text-sm text-muted-foreground mt-1">{task.description}</p>
         )}
+        <div className="flex flex-wrap items-center gap-3 mt-2">
+          {task.dueDate && (
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <ClockIcon className="h-3 w-3" />
+              {format(new Date(task.dueDate), "MMM d")}
+              {task.dueTime && ` at ${task.dueTime}`}
+            </div>
+          )}
+          {task.location && (
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(task.location)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-primary hover:underline flex items-center gap-1"
+              onClick={(e) => e.stopPropagation()}
+              data-testid={`link-location-${task.id}`}
+            >
+              <MapPinIcon className="h-3 w-3" />
+              {task.location}
+            </a>
+          )}
+          {task.repeat && task.repeat !== "none" && (
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <RepeatIcon className="h-3 w-3" />
+              {task.repeat.charAt(0).toUpperCase() + task.repeat.slice(1)}
+            </div>
+          )}
+        </div>
       </div>
-      {task.dueDate && (
-        <Badge variant="outline" className="flex items-center gap-1">
-          <CalendarIcon className="h-3 w-3" />
-          {format(new Date(task.dueDate), "MMM d")}
-        </Badge>
-      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="h-8 w-8 button-fill-effect" data-testid={`button-task-menu-${task.id}`}>
