@@ -28,6 +28,9 @@ export const tasks = pgTable("tasks", {
   completed: boolean("completed").notNull().default(false),
   priority: text("priority").notNull().default("normal"),
   dueDate: timestamp("due_date"),
+  dueTime: text("due_time"),
+  location: text("location"),
+  repeat: text("repeat"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
