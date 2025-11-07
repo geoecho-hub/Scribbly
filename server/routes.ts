@@ -388,40 +388,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const completion = await openai.chat.completions.create({
         model: "gpt-5",
+        response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
-            content: `You are a task creation assistant. Extract task details from user input and respond with valid JSON ONLY.
+            content: `You are a task creation assistant. Extract task details from user input and respond with valid JSON.
 
 Current date: ${now.toISOString().split('T')[0]}
 Tomorrow: ${tomorrowISO}
 
-JSON format (all fields optional except title):
-{
-  "title": "Task title",
-  "description": "optional description",
-  "dueDate": "YYYY-MM-DD format",
-  "dueTime": "HH:MM in 24-hour format",
-  "location": "location/address",
-  "repeat": "daily/weekly/monthly/yearly",
-  "priority": "important or normal"
-}
+Return JSON with these fields (all optional except title):
+- title: string (task name, remove words like "set a task", "create", "add")
+- description: string (optional)
+- dueDate: string in YYYY-MM-DD format (extract from "tomorrow", "today", specific dates)
+- dueTime: string in HH:MM 24-hour format (e.g., "3pm" → "15:00", "2:30am" → "02:30")
+- location: string (extract from "in X", "at X")
+- repeat: "daily" | "weekly" | "monthly" | "yearly" (if mentioned)
+- priority: "important" | "normal" (default "normal")
 
-EXTRACTION RULES:
-- Extract task name/action as title (remove words like "set a task", "create", "add")
-- Time references: "tomorrow" → ${tomorrowISO}, "today" → ${now.toISOString().split('T')[0]}
-- Time parsing: "3pm" → "15:00", "2:30am" → "02:30", "noon" → "12:00"
-- Location: extract any place/address mentioned ("in X", "at X")
-- ONLY return {"error": "Not a task"} for pure greetings with no context
-
-EXAMPLES:
-"groceries" → {"title": "Get groceries"}
-"test at 3pm tomorrow in netaville" → {"title": "Test", "dueDate": "${tomorrowISO}", "dueTime": "15:00", "location": "netaville"}
-"call mom tomorrow" → {"title": "Call mom", "dueDate": "${tomorrowISO}"}
-"meeting at 2pm" → {"title": "Meeting", "dueTime": "14:00"}
-"buy milk at store" → {"title": "Buy milk", "location": "store"}
-"workout every day" → {"title": "Workout", "repeat": "daily"}
-"hello" → {"error": "Not a task"}`,
+Examples:
+Input: "groceries" → {"title": "Get groceries"}
+Input: "test at 3pm tomorrow in netaville" → {"title": "Test", "dueDate": "${tomorrowISO}", "dueTime": "15:00", "location": "netaville"}
+Input: "call mom tomorrow" → {"title": "Call mom", "dueDate": "${tomorrowISO}"}
+Input: "hello" → {"error": "Not a task"}`,
           },
           {
             role: "user",
