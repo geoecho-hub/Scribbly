@@ -1,4 +1,4 @@
-import logoImage from "@assets/Logo_1762516625370.png";
+import logoImage from "@assets/Group 5_1762516808756.png";
 
 export function Logo({ className = "h-6 w-6" }: { className?: string }) {
   return (
