@@ -13,9 +13,6 @@ import { CalendarIcon, MicIcon, MicOffIcon, ClockIcon, MapPinIcon } from "lucide
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import { cn } from "@/lib/utils";
-import { GeocoderAutocomplete } from '@geoapify/geocoder-autocomplete';
-import '@geoapify/geocoder-autocomplete/styles/minimal.css';
-import '@/styles/geoapify-custom.css';
 
 interface TaskDialogProps {
   open: boolean;
@@ -30,6 +27,8 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   const [dueDate, setDueDate] = useState<Date | undefined>();
   const [dueTime, setDueTime] = useState("");
   const [location, setLocation] = useState("");
+  const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
+  const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
   const [repeat, setRepeat] = useState<string>("none");
   const [priority, setPriority] = useState<"normal" | "important">("normal");
   const [isListeningTitle, setIsListeningTitle] = useState(false);
@@ -37,8 +36,7 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   const { toast } = useToast();
   const recognitionTitleRef = useRef<any>(null);
   const recognitionDescriptionRef = useRef<any>(null);
-  const locationInputRef = useRef<HTMLDivElement>(null);
-  const autocompleteRef = useRef<any>(null);
+  const locationDebounceRef = useRef<any>(null);
   
   const createMutation = useCreateTask();
   const updateMutation = useUpdateTask();
@@ -53,53 +51,56 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setRepeat(task?.repeat || "none");
       setPriority((task?.priority as "normal" | "important") || "normal");
     }
+
+    return () => {
+      if (locationDebounceRef.current) {
+        clearTimeout(locationDebounceRef.current);
+      }
+    };
   }, [open, task]);
 
-  useEffect(() => {
-    if (!open) return;
-
-    if (locationInputRef.current) {
-      const apiKey = import.meta.env.VITE_GEOAPIFY_API_KEY;
-      if (!apiKey) {
-        console.warn('Geoapify API key not found');
-        return;
-      }
-
-      const autocomplete = new GeocoderAutocomplete(
-        locationInputRef.current,
-        apiKey,
-        {
-          placeholder: 'Search for a place...',
-        }
-      );
-
-      autocomplete.on('select', (selectedLocation: any) => {
-        if (selectedLocation) {
-          const formatted = selectedLocation.properties.formatted || 
-                          selectedLocation.properties.address_line1 || 
-                          selectedLocation.properties.name || '';
-          setLocation(formatted);
-        }
-      });
-
-      autocomplete.on('input', (value: string) => {
-        setLocation(value || '');
-      });
-
-      if (task?.location) {
-        autocomplete.setValue(task.location);
-      }
-
-      autocompleteRef.current = autocomplete;
-
-      return () => {
-        if (locationInputRef.current) {
-          locationInputRef.current.innerHTML = '';
-        }
-        autocompleteRef.current = null;
-      };
+  const fetchLocationSuggestions = async (query: string) => {
+    if (!query || query.length < 3) {
+      setLocationSuggestions([]);
+      setShowLocationSuggestions(false);
+      return;
     }
-  }, [open]);
+
+    const apiKey = import.meta.env.VITE_GEOAPIFY_API_KEY;
+    if (!apiKey) return;
+
+    try {
+      const response = await fetch(
+        `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&apiKey=${apiKey}&limit=5`
+      );
+      const data = await response.json();
+      setLocationSuggestions(data.features || []);
+      setShowLocationSuggestions(true);
+    } catch (error) {
+      console.error('Failed to fetch location suggestions:', error);
+    }
+  };
+
+  const handleLocationChange = (value: string) => {
+    setLocation(value);
+    
+    if (locationDebounceRef.current) {
+      clearTimeout(locationDebounceRef.current);
+    }
+
+    locationDebounceRef.current = setTimeout(() => {
+      fetchLocationSuggestions(value);
+    }, 300);
+  };
+
+  const selectLocationSuggestion = (suggestion: any) => {
+    const formatted = suggestion.properties.formatted || 
+                     suggestion.properties.address_line1 || 
+                     suggestion.properties.name || '';
+    setLocation(formatted);
+    setShowLocationSuggestions(false);
+    setLocationSuggestions([]);
+  };
 
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -369,10 +370,41 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
             <div className="grid gap-2">
               <Label htmlFor="location">Location</Label>
               <div className="relative">
-                <div ref={locationInputRef} className="geoapify-autocomplete-container" data-testid="input-task-location" />
-                <MapPinIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
+                <div className="relative">
+                  <Input
+                    id="location"
+                    value={location}
+                    onChange={(e) => handleLocationChange(e.target.value)}
+                    onFocus={() => location.length >= 3 && setShowLocationSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowLocationSuggestions(false), 200)}
+                    placeholder="Search for a place..."
+                    className="pl-10"
+                    data-testid="input-task-location"
+                  />
+                  <MapPinIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                </div>
+                {showLocationSuggestions && locationSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-md max-h-60 overflow-y-auto">
+                    {locationSuggestions.map((suggestion, index) => (
+                      <div
+                        key={index}
+                        onClick={() => selectLocationSuggestion(suggestion)}
+                        className="px-3 py-2 hover:bg-accent cursor-pointer text-sm"
+                      >
+                        <div className="font-medium">
+                          {suggestion.properties.name || suggestion.properties.address_line1}
+                        </div>
+                        {suggestion.properties.address_line2 && (
+                          <div className="text-xs text-muted-foreground">
+                            {suggestion.properties.address_line2}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <p className="text-xs text-muted-foreground">Start typing to search for places</p>
+              <p className="text-xs text-muted-foreground">Start typing to search for places (min 3 characters)</p>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="repeat">Repeat</Label>
