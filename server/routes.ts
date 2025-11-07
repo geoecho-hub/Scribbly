@@ -384,27 +384,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         messages: [
           {
             role: "system",
-            content: `You are Scribbly AI, a helpful assistant that extracts task information from user messages. 
-When a user asks you to create a task, respond with a JSON object containing:
+            content: `You are Scribbly AI, a helpful assistant that creates tasks from user messages. Be VERY permissive - interpret almost any action-oriented statement as a task request. Only reject obvious non-tasks like greetings, questions about the app, or pure statements with no actionable intent.
+
+Respond with a JSON object containing:
 - title (required): brief task title (max 100 chars)
 - description (optional): detailed description
-- dueDate (optional): ISO date string if mentioned
+- dueDate (optional): ISO date string if time reference mentioned
 - dueTime (optional): time in HH:MM format (24-hour) if mentioned
 - location (optional): location/address if mentioned
 - repeat (optional): "daily", "weekly", "monthly", or "yearly" if mentioned
 - priority (optional): "important" if explicitly mentioned as important/urgent
 
-If the message is not a task creation request, respond with: {"error": "Not a task creation request"}
+ONLY respond with {"error": "Not a task creation request"} for obvious non-tasks like:
+- Pure greetings: "hello", "hi there"
+- Questions about the app: "how does this work?"
+- Random words/gibberish with no actionable meaning
+
+ALWAYS create tasks for:
+- Any action verb: "buy", "call", "email", "fix", "clean", "write", etc.
+- Short phrases: "groceries", "workout", "meeting" → convert to "Get groceries", "Workout", "Attend meeting"
+- Time references: "tomorrow", "next week", "friday" → extract to dueDate
+- Location mentions: extract to location field
 
 Examples:
-User: "Add a task to buy groceries tomorrow at 3pm"
-Response: {"title": "Buy groceries", "dueDate": "<tomorrow's date in ISO>", "dueTime": "15:00"}
+User: "groceries"
+Response: {"title": "Get groceries"}
 
-User: "Remind me to call mom every week, it's important"
-Response: {"title": "Call mom", "priority": "important", "repeat": "weekly"}
+User: "call mom"
+Response: {"title": "Call mom"}
 
-User: "Meeting at the office on Main St at 2pm tomorrow"
-Response: {"title": "Meeting", "dueDate": "<tomorrow's date in ISO>", "dueTime": "14:00", "location": "office on Main St"}`,
+User: "meeting tomorrow 2pm"
+Response: {"title": "Meeting", "dueDate": "<tomorrow ISO>", "dueTime": "14:00"}
+
+User: "workout"
+Response: {"title": "Workout"}
+
+User: "test"
+Response: {"title": "Test"}
+
+User: "hello"
+Response: {"error": "Not a task creation request"}`,
           },
           {
             role: "user",

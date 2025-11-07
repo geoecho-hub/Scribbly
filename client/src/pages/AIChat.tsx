@@ -342,7 +342,7 @@ export function AIChat() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto relative">
+    <div className="max-w-4xl mx-auto relative pb-24">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -360,131 +360,130 @@ export function AIChat() {
         </div>
       </motion.div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col">
         <TabsList className="w-fit mb-4">
           <TabsTrigger value="chat" data-testid="tab-chat">Chat</TabsTrigger>
           <TabsTrigger value="saved" data-testid="tab-saved">Saved Chats</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="chat" className="flex-1 flex flex-col mt-0">{/* Chat content continues below */}
-
-      <Card className="flex-1 flex flex-col overflow-hidden bg-card/40 backdrop-blur-xl border-white/10 mb-20">
-        <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-          <div className="space-y-4 pb-4">
-            <AnimatePresence mode="popLayout">
-              {messages.map((message, index) => {
-                const isTyping = typingMessageId === message.id;
-                return (
-                  <motion.div
-                    key={message.id}
-                    initial={{ opacity: 0, scale: 0.8, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, y: -20 }}
-                    transition={{ 
-                      duration: 0.4,
-                      type: "spring",
-                      stiffness: 200,
-                      damping: 20
-                    }}
-                    className={`flex gap-3 ${
-                      message.role === "user" ? "justify-end" : "justify-start"
-                    }`}
-                  >
-                    {message.role === "assistant" && (
-                      <motion.div 
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
-                        className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center"
-                      >
-                        <BotIcon className="h-5 w-5 text-white" />
-                      </motion.div>
-                    )}
+        <TabsContent value="chat" className="mt-0">
+          <Card className="bg-card/40 backdrop-blur-xl border-white/10 mb-20">
+            <div ref={scrollRef} className="max-h-[70vh] overflow-y-auto p-4">
+              <div className="space-y-4">
+                <AnimatePresence mode="popLayout">
+                  {messages.map((message, index) => {
+                  const isTyping = typingMessageId === message.id;
+                  return (
                     <motion.div
-                      initial={{ scale: 0.9 }}
-                      animate={{ scale: 1 }}
-                      transition={{ duration: 0.2 }}
-                      className={`max-w-[80%] rounded-xl p-3 ${
-                        message.role === "user"
-                          ? "bg-primary text-white"
-                          : "bg-muted text-foreground"
+                      key={message.id}
+                      initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.8, y: -20 }}
+                      transition={{ 
+                        duration: 0.4,
+                        type: "spring",
+                        stiffness: 200,
+                        damping: 20
+                      }}
+                      className={`flex gap-3 ${
+                        message.role === "user" ? "justify-end" : "justify-start"
                       }`}
                     >
-                      {message.taskCreated && (
-                        <div className="flex items-center gap-1 text-xs mb-1 opacity-75">
-                          <ListTodoIcon className="h-3 w-3" />
-                          <span>Task Created</span>
-                        </div>
+                      {message.role === "assistant" && (
+                        <motion.div 
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                          className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center"
+                        >
+                          <BotIcon className="h-5 w-5 text-white" />
+                        </motion.div>
                       )}
-                      <motion.p 
-                        className="text-sm whitespace-pre-wrap"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.1 }}
-                      >
-                        {isTyping ? (
-                          <TypewriterText text={message.content} />
-                        ) : (
-                          message.content
-                        )}
-                      </motion.p>
-                      <p
-                        className={`text-xs mt-1 opacity-60`}
-                      >
-                        {message.timestamp.toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    </motion.div>
-                    {message.role === "user" && (
-                      <motion.div 
-                        initial={{ scale: 0 }}
+                      <motion.div
+                        initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
-                        transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
-                        className="flex-shrink-0 h-8 w-8 rounded-full bg-muted flex items-center justify-center"
+                        transition={{ duration: 0.2 }}
+                        className={`max-w-[80%] rounded-xl p-3 ${
+                          message.role === "user"
+                            ? "bg-primary text-white"
+                            : "bg-muted text-foreground"
+                        }`}
                       >
-                        <UserIcon className="h-5 w-5 text-foreground" />
+                        {message.taskCreated && (
+                          <div className="flex items-center gap-1 text-xs mb-1 opacity-75">
+                            <ListTodoIcon className="h-3 w-3" />
+                            <span>Task Created</span>
+                          </div>
+                        )}
+                        <motion.p 
+                          className="text-sm whitespace-pre-wrap"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.3, delay: 0.1 }}
+                        >
+                          {isTyping ? (
+                            <TypewriterText text={message.content} />
+                          ) : (
+                            message.content
+                          )}
+                        </motion.p>
+                        <p
+                          className={`text-xs mt-1 opacity-60`}
+                        >
+                          {message.timestamp.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
                       </motion.div>
-                    )}
+                      {message.role === "user" && (
+                        <motion.div 
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                          className="flex-shrink-0 h-8 w-8 rounded-full bg-muted flex items-center justify-center"
+                        >
+                          <UserIcon className="h-5 w-5 text-foreground" />
+                        </motion.div>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+              {isLoading && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  transition={{ 
+                    duration: 0.4,
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 20
+                  }}
+                  className="flex gap-3"
+                >
+                  <motion.div 
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                    className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center"
+                  >
+                    <BotIcon className="h-5 w-5 text-white" />
                   </motion.div>
-                );
-              })}
-            </AnimatePresence>
-            {isLoading && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ 
-                  duration: 0.4,
-                  type: "spring",
-                  stiffness: 200,
-                  damping: 20
-                }}
-                className="flex gap-3"
-              >
-                <motion.div 
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
-                  className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center"
-                >
-                  <BotIcon className="h-5 w-5 text-white" />
+                  <motion.div 
+                    initial={{ scale: 0.9 }}
+                    animate={{ scale: [0.9, 1.05, 1] }}
+                    transition={{ duration: 0.6, repeat: Infinity }}
+                    className="bg-muted text-foreground rounded-xl p-3"
+                  >
+                    <Loader2Icon className="h-5 w-5 animate-spin" />
+                  </motion.div>
                 </motion.div>
-                <motion.div 
-                  initial={{ scale: 0.9 }}
-                  animate={{ scale: [0.9, 1.05, 1] }}
-                  transition={{ duration: 0.6, repeat: Infinity }}
-                  className="bg-muted text-foreground rounded-xl p-3"
-                >
-                  <Loader2Icon className="h-5 w-5 animate-spin" />
-                </motion.div>
-              </motion.div>
-            )}
-          </div>
-        </ScrollArea>
-      </Card>
+              )}
+              </div>
+            </div>
+          </Card>
 
           <div className="fixed bottom-20 md:bottom-8 left-0 right-0 z-20 px-4">
             <div className="max-w-4xl mx-auto">

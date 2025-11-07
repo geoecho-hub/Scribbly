@@ -360,8 +360,6 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="h-px bg-border/30" />
-
       <Collapsible open={tasksOpen} onOpenChange={setTasksOpen}>
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
@@ -441,7 +439,7 @@ export const Home = (): JSX.Element => {
               }
             }}
             placeholder="Tell AI to create a task..."
-            className="h-12 pr-20 shadow-lg"
+            className="h-14 pr-20 shadow-lg"
             disabled={isCreatingTask}
             data-testid="input-quick-task"
           />
@@ -451,7 +449,7 @@ export const Home = (): JSX.Element => {
               size="icon"
               variant="ghost"
               onClick={toggleVoiceInput}
-              className={`h-10 w-10 ${isListening ? 'text-primary animate-pulse' : ''}`}
+              className={`h-12 w-12 ${isListening ? 'text-primary animate-pulse' : ''}`}
               disabled={isCreatingTask}
               data-testid="button-voice-quick"
             >
@@ -462,7 +460,7 @@ export const Home = (): JSX.Element => {
               size="icon"
               variant="ghost"
               onClick={handleQuickSubmit}
-              className="h-10 w-10"
+              className="h-12 w-12"
               disabled={isCreatingTask || !quickInput.trim()}
               data-testid="button-send-quick"
             >
