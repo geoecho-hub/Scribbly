@@ -9,10 +9,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateTask, useUpdateTask } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon, MicIcon, MicOffIcon, ClockIcon, MapPinIcon, SearchIcon } from "lucide-react";
+import { CalendarIcon, MicIcon, MicOffIcon, ClockIcon, MapPinIcon } from "lucide-react";
 import { format } from "date-fns";
 import type { Task } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { GeocoderAutocomplete } from '@geoapify/geocoder-autocomplete';
+import '@geoapify/geocoder-autocomplete/styles/minimal.css';
+import '@/styles/geoapify-custom.css';
 
 interface TaskDialogProps {
   open: boolean;
@@ -34,6 +37,8 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
   const { toast } = useToast();
   const recognitionTitleRef = useRef<any>(null);
   const recognitionDescriptionRef = useRef<any>(null);
+  const locationInputRef = useRef<HTMLDivElement>(null);
+  const autocompleteRef = useRef<any>(null);
   
   const createMutation = useCreateTask();
   const updateMutation = useUpdateTask();
@@ -49,6 +54,47 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
       setPriority((task?.priority as "normal" | "important") || "normal");
     }
   }, [open, task]);
+
+  useEffect(() => {
+    if (open && locationInputRef.current) {
+      const apiKey = import.meta.env.VITE_GEOAPIFY_API_KEY;
+      if (!apiKey) {
+        console.warn('Geoapify API key not found');
+        return;
+      }
+
+      locationInputRef.current.innerHTML = '';
+
+      autocompleteRef.current = new GeocoderAutocomplete(
+        locationInputRef.current,
+        apiKey,
+        {
+          placeholder: 'Enter location...',
+        }
+      );
+
+      autocompleteRef.current.on('select', (selectedLocation: any) => {
+        if (selectedLocation) {
+          setLocation(selectedLocation.properties.formatted || selectedLocation.properties.address_line1 || '');
+        }
+      });
+
+      autocompleteRef.current.on('input', (value: string) => {
+        setLocation(value);
+      });
+
+      if (task?.location) {
+        autocompleteRef.current.setValue(task.location);
+      }
+    }
+
+    return () => {
+      if (autocompleteRef.current && locationInputRef.current) {
+        locationInputRef.current.innerHTML = '';
+        autocompleteRef.current = null;
+      }
+    };
+  }, [open, task?.location]);
 
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -317,33 +363,11 @@ export function TaskDialog({ open, onOpenChange, scribbleId, task }: TaskDialogP
             </div>
             <div className="grid gap-2">
               <Label htmlFor="location">Location</Label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Input
-                    id="location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Add location..."
-                    className="pl-10"
-                    data-testid="input-task-location"
-                  />
-                  <MapPinIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={() => {
-                    const searchQuery = location || "restaurants near me";
-                    window.open(`https://www.google.com/maps/search/${encodeURIComponent(searchQuery)}`, '_blank');
-                  }}
-                  title="Search on Google Maps"
-                  data-testid="button-search-maps"
-                >
-                  <SearchIcon className="h-4 w-4" />
-                </Button>
+              <div className="relative">
+                <div ref={locationInputRef} className="geoapify-autocomplete-container" data-testid="input-task-location" />
+                <MapPinIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
               </div>
-              <p className="text-xs text-muted-foreground">Click the search icon to find places on Google Maps</p>
+              <p className="text-xs text-muted-foreground">Start typing to search for places</p>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="repeat">Repeat</Label>
