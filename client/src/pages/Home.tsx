@@ -312,58 +312,7 @@ export const Home = (): JSX.Element => {
       <div>
         <h1 className="text-3xl font-semibold mb-2">Let's get it done</h1>
         <p className="text-muted-foreground mb-3">All your tasks and scribbles await</p>
-        
-        <div className="flex items-center gap-2 mt-4">
-          <div className="relative flex-1">
-            <Input
-              value={quickInput}
-              onChange={(e) => setQuickInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleQuickSubmit();
-                }
-              }}
-              placeholder="Tell AI to create a task (e.g., 'Buy groceries tomorrow at 3pm')..."
-              className="pr-20"
-              disabled={isCreatingTask}
-              data-testid="input-quick-task"
-            />
-            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={toggleVoiceInput}
-                className={`h-8 w-8 ${isListening ? 'text-primary animate-pulse' : ''}`}
-                disabled={isCreatingTask}
-                data-testid="button-voice-quick"
-              >
-                {isListening ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={handleQuickSubmit}
-                className="h-8 w-8"
-                disabled={isCreatingTask || !quickInput.trim()}
-                data-testid="button-send-quick"
-              >
-                <SendIcon className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-          <Button
-            onClick={() => setFabExpanded(!fabExpanded)}
-            size="icon"
-            className="shrink-0"
-            data-testid="button-expand-fab"
-          >
-            <PlusIcon className="h-5 w-5" />
-          </Button>
-        </div>
-        <div className="h-px bg-border/30 mt-4" />
+        <div className="h-px bg-border/30" />
       </div>
 
       <Collapsible open={scribblesOpen} onOpenChange={setScribblesOpen}>
@@ -479,6 +428,49 @@ export const Home = (): JSX.Element => {
           )}
         </CollapsibleContent>
       </Collapsible>
+
+      <div className="fixed bottom-20 left-6 md:bottom-8 md:left-8 z-20 max-w-md">
+        <div className="relative">
+          <Input
+            value={quickInput}
+            onChange={(e) => setQuickInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleQuickSubmit();
+              }
+            }}
+            placeholder="Tell AI to create a task..."
+            className="h-12 pr-20 shadow-lg"
+            disabled={isCreatingTask}
+            data-testid="input-quick-task"
+          />
+          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              onClick={toggleVoiceInput}
+              className={`h-10 w-10 ${isListening ? 'text-primary animate-pulse' : ''}`}
+              disabled={isCreatingTask}
+              data-testid="button-voice-quick"
+            >
+              {isListening ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              onClick={handleQuickSubmit}
+              className="h-10 w-10"
+              disabled={isCreatingTask || !quickInput.trim()}
+              data-testid="button-send-quick"
+            >
+              <SendIcon className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
 
       <div ref={fabRef} className="fixed bottom-20 right-6 md:bottom-8 md:right-8 flex items-center gap-3 z-20">
         <AnimatePresence>
