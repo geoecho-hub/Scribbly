@@ -386,25 +386,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       tomorrow.setDate(tomorrow.getDate() + 1);
       const tomorrowISO = tomorrow.toISOString().split('T')[0];
 
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
       const completion = await openai.chat.completions.create({
         model: "gpt-5",
         messages: [
           {
             role: "system",
-            content: `Extract task from input. Return JSON only. Today: ${now.toISOString().split('T')[0]}, Tomorrow: ${tomorrowISO}
+            content: `You are a helpful assistant that extracts task information from user messages and returns it in JSON format.
 
-Fields: title, description, dueDate(YYYY-MM-DD), dueTime(HH:MM), location, repeat(daily/weekly/monthly/yearly), priority(important/normal)
+Current context:
+- Today's date: ${now.toISOString().split('T')[0]}
+- Tomorrow's date: ${tomorrowISO}
 
-Ex: "test 3pm tomorrow netaville" → {"title":"Test","dueDate":"${tomorrowISO}","dueTime":"15:00","location":"netaville"}
-"buy milk daily" → {"title":"Buy milk","repeat":"daily"}
-"groceries" → {"title":"Get groceries"}`,
+Your task is to analyze the user's message and extract any task-related information. Return a JSON object with these fields:
+- title (required): A clear, concise task title
+- description (optional): Additional details about the task
+- dueDate (optional): Date in YYYY-MM-DD format
+- dueTime (optional): Time in HH:MM 24-hour format
+- location (optional): Location where the task should be done
+- repeat (optional): One of: "daily", "weekly", "monthly", "yearly"
+- priority (optional): Either "important" or "normal"
+
+Examples:
+Input: "Task tomorrow at 9pm at netaville"
+Output: {"title":"Task","dueDate":"${tomorrowISO}","dueTime":"21:00","location":"netaville"}
+
+Input: "Buy milk every day"
+Output: {"title":"Buy milk","repeat":"daily"}
+
+Input: "Important meeting with John at 3pm today in downtown office"
+Output: {"title":"Meeting with John","dueDate":"${now.toISOString().split('T')[0]}","dueTime":"15:00","location":"downtown office","priority":"important"}
+
+If the message is not a task request, return: {"error":"Not a task"}`,
           },
           {
             role: "user",
             content: message,
           },
         ],
-        max_completion_tokens: 200,
+        response_format: { type: "json_object" },
+        max_completion_tokens: 500,
       });
 
       const responseText = completion.choices[0]?.message?.content || "";
