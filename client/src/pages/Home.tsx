@@ -160,7 +160,8 @@ export const Home = (): JSX.Element => {
 
       if (response.ok) {
         if (data.taskCreated === true) {
-          queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+          await queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+          await queryClient.refetchQueries({ queryKey: ["/api/tasks"] });
           toast({
             title: "Task created",
             description: data.message,
@@ -427,46 +428,47 @@ export const Home = (): JSX.Element => {
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="fixed bottom-20 left-6 right-6 md:bottom-8 md:left-8 md:right-8 z-20">
-        <div className="relative">
-          <Input
-            value={quickInput}
-            onChange={(e) => setQuickInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleQuickSubmit();
-              }
-            }}
-            placeholder="Tell AI to create a task..."
-            className="h-14 pr-28 shadow-lg w-full"
-            disabled={isCreatingTask}
-            data-testid="input-quick-task"
-          />
-          <div className="absolute right-24 top-0 h-full w-20 bg-gradient-to-l from-background to-transparent pointer-events-none" />
-          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              onClick={toggleVoiceInput}
-              className={`h-12 w-12 ${isListening ? 'text-primary animate-pulse' : ''}`}
+      <div className="fixed bottom-20 md:bottom-8 left-0 right-0 z-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="relative">
+            <Input
+              value={quickInput}
+              onChange={(e) => setQuickInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleQuickSubmit();
+                }
+              }}
+              placeholder="Tell AI to create a task..."
+              className="w-full pr-24 h-12 bg-background/95 backdrop-blur-xl border-white/10 shadow-lg rounded-full"
               disabled={isCreatingTask}
-              data-testid="button-voice-quick"
-            >
-              {isListening ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              onClick={handleQuickSubmit}
-              className="h-12 w-12"
-              disabled={isCreatingTask || !quickInput.trim()}
-              data-testid="button-send-quick"
-            >
-              <SendIcon className="h-4 w-4" />
-            </Button>
+              data-testid="input-quick-task"
+            />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={toggleVoiceInput}
+                className={`h-8 w-8 rounded-full ${isListening ? 'bg-primary text-white animate-pulse' : ''}`}
+                disabled={isCreatingTask}
+                data-testid="button-voice-quick"
+              >
+                {isListening ? <MicOffIcon className="h-4 w-4" /> : <MicIcon className="h-4 w-4" />}
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={handleQuickSubmit}
+                className="h-8 w-8 rounded-full"
+                disabled={isCreatingTask || !quickInput.trim()}
+                data-testid="button-send-quick"
+              >
+                <SendIcon className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
