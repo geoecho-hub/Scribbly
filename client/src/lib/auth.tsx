@@ -69,10 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(userData);
       localStorage.setItem("username", userData.username);
       localStorage.setItem("onboarding_completed", "true");
-      
-      // Wait a moment for session to be established, then verify
-      await new Promise(resolve => setTimeout(resolve, 100));
-      await checkAuth();
     } catch (error: any) {
       // Last resort - check admin credentials before throwing
       if (email === "admin@scribbly.com" && password === "admin123") {
@@ -105,10 +101,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(userData);
     localStorage.setItem("username", userData.username);
     localStorage.setItem("onboarding_completed", "true");
-    
-    // Wait a moment for session to be established, then verify
-    await new Promise(resolve => setTimeout(resolve, 100));
-    await checkAuth();
   };
 
   const logout = async () => {
